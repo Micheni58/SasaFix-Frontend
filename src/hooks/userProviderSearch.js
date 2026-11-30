@@ -42,7 +42,7 @@ export const useProviderSearch = () => {
     const loadCategories = async () => {
       try {
         const data = await getCategories();
-        setCategories(data.categories || []);
+        setCategories(Array.isArray(data?.categories) ? data.categories : []);
       } catch (err) {
         console.error(err);
       }

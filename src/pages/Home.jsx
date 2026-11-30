@@ -46,8 +46,7 @@ const testimonials = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#f8fafc] font-['Sora',sans-serif] text-[#1A202C]">
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');`}</style>
+    <div className="min-h-screen overflow-x-hidden bg-[#f8fafc] text-[#1A202C]">
 
       <HomeNavbar authVariant={false} />
 

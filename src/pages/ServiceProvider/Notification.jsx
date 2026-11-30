@@ -60,6 +60,23 @@ function shouldShowNotification(notification) {
     return createdAt > threeDaysAgo;
 }
 
+function isPaymentNotification(notification) {
+    if (notification.type !== "payment") return false;
+
+    const title = (notification.title || "").toLowerCase();
+    const body = (notification.text || notification.body || "").toLowerCase();
+    const content = `${title} ${body}`;
+
+    if (/\b(wallet|withdrawal|withdraw|escrow|balance)\b/.test(content)) return false;
+
+    const paymentKeywords = [
+        "payment", "paid", "pay", "earnings", "earning", "commission",
+        "payout", "approved", "released", "completed", "pending",
+    ];
+
+    return paymentKeywords.some((keyword) => content.includes(keyword));
+}
+
 function IconFor({ type }) {
     switch (type) {
         case "job":
@@ -107,13 +124,19 @@ function NotificationSkeleton() {
 
             <section className="space-y-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                 {Array.from({ length: 5 }, (_, index) => (
-                    <div key={index} className="flex items-center gap-4 rounded-lg px-4 py-3">
-                        <div className="h-10 w-10 shrink-0 rounded-lg bg-gray-200" />
-                        <div className="min-w-0 flex-1">
-                            <div className="h-4 w-2/5 rounded bg-gray-200" />
-                            <div className="mt-2 h-3 w-4/5 rounded bg-gray-200" />
+                    <div key={index} className="flex flex-col gap-3 rounded-lg px-3 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4">
+                        <div className="flex min-w-0 items-start gap-3 sm:flex-1 sm:items-center">
+                            <div className="h-10 w-10 shrink-0 rounded-lg bg-gray-200" />
+                            <div className="min-w-0 flex-1">
+                                <div className="h-4 w-3/4 max-w-48 rounded bg-gray-200" />
+                                <div className="mt-2 h-3 w-full max-w-64 rounded bg-gray-200" />
+                            </div>
                         </div>
-                        <div className="h-3 w-16 shrink-0 rounded bg-gray-200" />
+                        <div className="ml-13 flex shrink-0 items-center justify-end gap-3 border-t border-gray-100 pt-2 sm:ml-0 sm:border-0 sm:pt-0">
+                            <div className="h-3 w-16 rounded bg-gray-200" />
+                            <div className="h-2 w-2 rounded-full bg-gray-200" />
+                            <div className="h-4 w-4 rounded bg-gray-200" />
+                        </div>
                     </div>
                 ))}
             </section>
@@ -170,24 +193,7 @@ export default function ProviderNotification() {
         } else if (activeTab === "Jobs") {
             result = notifications.filter((n) => n.type === "job" || n.type === "booking");
         } else if (activeTab === "Payments") {
-            // ── Payments tab: only payment-related notifications ──
-            result = notifications.filter((n) => {
-                if (n.type !== "payment") return false;
-
-                // Filter for payment-specific keywords in title or body
-                const title = (n.title || "").toLowerCase();
-                const body = (n.text || n.body || "").toLowerCase();
-
-                const paymentKeywords = [
-                    "payment", "paid", "pay", "withdrawal", "withdraw",
-                    "earnings", "earning", "wallet", "balance", "commission",
-                    "payout", "approved", "released", "completed", "pending"
-                ];
-
-                return paymentKeywords.some(keyword =>
-                    title.includes(keyword) || body.includes(keyword)
-                );
-            });
+            result = notifications.filter(isPaymentNotification);
         } else if (activeTab === "Messages") {
             result = notifications.filter((n) => n.type === "message");
         }
@@ -199,19 +205,7 @@ export default function ProviderNotification() {
         All: notifications.length,
         Unread: notifications.filter((n) => !n.read).length,
         Jobs: notifications.filter((n) => n.type === "job" || n.type === "booking").length,
-        Payments: notifications.filter((n) => {
-            if (n.type !== "payment") return false;
-            const title = (n.title || "").toLowerCase();
-            const body = (n.text || n.body || "").toLowerCase();
-            const paymentKeywords = [
-                "payment", "paid", "pay", "withdrawal", "withdraw",
-                "earnings", "earning", "wallet", "balance", "commission",
-                "payout", "approved", "released", "completed", "pending"
-            ];
-            return paymentKeywords.some(keyword =>
-                title.includes(keyword) || body.includes(keyword)
-            );
-        }).length,
+        Payments: notifications.filter(isPaymentNotification).length,
         Messages: notifications.filter((n) => n.type === "message").length,
     }), [notifications]);
 
@@ -265,7 +259,7 @@ export default function ProviderNotification() {
         return (
             <div className="flex min-h-screen w-full overflow-x-hidden bg-[#f8fafc]">
                 <Sidebar role="provider" />
-                <div className="min-w-0 flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300">
+                <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
                     <Navbar />
                     <main className="min-w-0 pt-20 px-6 pb-6">
                         <div className="mx-auto w-full min-w-0 max-w-5xl">
@@ -280,7 +274,7 @@ export default function ProviderNotification() {
     return (
         <div className="flex min-h-screen w-full overflow-x-hidden bg-[#f8fafc]">
             <Sidebar role="provider" />
-            <div className="min-w-0 flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300">
+            <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
                 <Navbar />
                 <main className="min-w-0 pt-20 px-6 pb-6">
                     <div className="mx-auto w-full min-w-0 max-w-5xl">
@@ -369,29 +363,29 @@ export default function ProviderNotification() {
                                     <div
                                         key={n.id}
                                         onClick={() => markRead(n.id)}
-                                        className={`flex items-center gap-4 rounded-lg px-4 py-3 cursor-pointer transition-colors ${
+                                        className={`flex flex-col gap-3 rounded-lg px-3 py-3 cursor-pointer transition-colors sm:flex-row sm:items-center sm:gap-4 sm:px-4 ${
                                             n.read ? "bg-white hover:bg-gray-50" : "bg-blue-50 hover:bg-blue-100"
                                         }`}
                                     >
-                                        <div className="shrink-0">
-                                            <div className="h-10 w-10 flex items-center justify-center rounded-lg bg-white border border-gray-100">
+                                        <div className="flex min-w-0 items-start gap-3 sm:flex-1 sm:items-center">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-100 bg-white">
                                                 <IconFor type={n.type} />
+                                            </div>
+
+                                            <div className="min-w-0 flex-1">
+                                                <p className={`wrap-break-word text-sm ${n.read ? "font-medium" : "font-semibold"} text-gray-900`}>
+                                                    {n.title}
+                                                </p>
+                                                <p className="mt-0.5 wrap-break-word whitespace-normal text-sm text-gray-600">{n.text || n.body}</p>
+                                                {n.relatedBookingId && (
+                                                    <p className="mt-0.5 text-xs text-[#056db3]">
+                                                        Booking #{n.relatedBookingId}
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
 
-                                        <div className="flex-1 min-w-0">
-                                            <p className={`text-sm ${n.read ? "font-medium" : "font-semibold"} text-gray-900`}>
-                                                {n.title}
-                                            </p>
-                                            <p className="mt-0.5 text-sm text-gray-600 truncate">{n.text || n.body}</p>
-                                            {n.relatedBookingId && (
-                                                <p className="mt-0.5 text-xs text-[#056db3]">
-                                                    Booking #{n.relatedBookingId}
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className="flex items-center gap-4 shrink-0">
+                                        <div className="ml-13 flex min-w-0 shrink-0 items-center justify-end gap-3 border-t border-gray-100 pt-2 sm:ml-0 sm:border-0 sm:pt-0 sm:gap-4">
                                             <div className="text-xs text-gray-500">{n.timeAgo || getTimeAgo(n.createdAt)}</div>
                                             {!n.read && (
                                                 <div className="h-2 w-2 rounded-full bg-[#056db3]" />

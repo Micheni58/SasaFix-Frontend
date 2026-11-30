@@ -32,6 +32,7 @@ function normalizeBooking(apiBooking) {
         "accepted": "Accepted",
         "in_progress": "In Progress",
         "completed": "Completed",
+        "approved": "Completed",
         "rescheduled": "Rescheduled",
         "cancelled": "Cancelled",
         "paid": "Paid",

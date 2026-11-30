@@ -523,7 +523,6 @@ function InProgressBookingDetails() {
                                 isRejected={false}
                                 isCancelled={false}
                                 isCompleted={false}
-                                isApproved={false}
                             />
                         </div>
 

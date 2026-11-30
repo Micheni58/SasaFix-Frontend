@@ -511,7 +511,6 @@ function CancelledBookingDetails() {
                                 isRejected={false}
                                 isCancelled={true}
                                 isCompleted={false}
-                                isApproved={false}
                             />
                         </div>
 

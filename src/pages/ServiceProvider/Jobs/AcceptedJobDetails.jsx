@@ -187,7 +187,7 @@ function AcceptedJobDetails() {
             { task: 'Job Accepted', completed: true },
             { task: 'Work Started', completed: false },
             { task: 'Work Completed', completed: false },
-            { task: 'Payment Released', completed: false }
+            { task: 'Payment Processed', completed: false }
           ],
           // ── Store raw data for reschedule modal ──
           rawDate: dateForInput,
@@ -450,7 +450,7 @@ function AcceptedJobDetails() {
                 </div>
                 <div className="mt-4 rounded-lg bg-blue-50 border border-blue-200 p-3">
                   <p className="text-sm text-blue-700">
-                    💡 You'll receive your earnings after the job is completed and approved by the client.
+                    💡 Once you complete the job, the client can pay. Your earnings are calculated after the platform fee.
                   </p>
                 </div>
               </section>
@@ -634,8 +634,8 @@ function AcceptedJobDetails() {
                     <div>
                       <p className="text-sm font-medium text-purple-700">What happens next?</p>
                       <p className="text-xs text-purple-600 mt-1">
-                        The client will be notified and must <strong>approve</strong> the new time. 
-                        The booking will remain at the current time until the client approves.
+                        The client will be notified and can confirm the new time.
+                        The booking will remain at the current time until the client responds.
                       </p>
                     </div>
                   </div>

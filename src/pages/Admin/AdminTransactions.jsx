@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import {
-  Wallet,
   RefreshCw,
   Loader2,
   AlertCircle,
@@ -271,9 +270,9 @@ function RetryModal({ transaction, onClose, onConfirm, isLoading }) {
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 mb-4">
           <RotateCcw className="h-7 w-7 text-[#056db3]" />
         </div>
-        <h3 className="text-center text-xl font-bold text-gray-800">Retry payout?</h3>
+        <h3 className="text-center text-xl font-bold text-gray-800">Retry provider transfer?</h3>
         <p className="mt-2 text-center text-gray-600">
-          This will re-attempt the B2C payout of <strong>{formatCurrency(transaction.netAmount)}</strong> to{" "}
+          This will retry the provider's B2C transfer of <strong>{formatCurrency(transaction.netAmount)}</strong> to{" "}
           <strong>{transaction.providerName || `Provider #${transaction.providerId}`}</strong> for booking #{transaction.bookingId}.
         </p>
         <div className="mt-6 flex gap-3">
@@ -289,7 +288,7 @@ function RetryModal({ transaction, onClose, onConfirm, isLoading }) {
             disabled={isLoading}
             className="flex flex-1 items-center justify-center rounded-xl bg-[#056db3] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#045a94] disabled:opacity-50"
           >
-            {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Retry payout"}
+            {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Retry transfer"}
           </button>
         </div>
       </div>
@@ -305,7 +304,7 @@ function ResolveModal({ transaction, note, onNoteChange, onClose, onConfirm, isL
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-xl font-bold text-gray-800">Mark as resolved</h3>
         <p className="mt-2 text-sm text-gray-600">
-          Record how this failed payout for booking #{transaction.bookingId} was resolved outside the system (e.g. corrected the provider's number, sent manually).
+          Record how this failed provider transfer for booking #{transaction.bookingId} was resolved outside the system (e.g. corrected the provider's number, sent manually).
         </p>
         <textarea
           value={note}
@@ -434,7 +433,7 @@ function AdminTransactions() {
       setRetryTransaction(null);
       await fetchTransactions(true);
     } catch (err) {
-      setActionError(err.message || "Failed to retry payout");
+      setActionError(err.message || "Failed to retry provider transfer");
     } finally {
       setActionLoading(false);
     }
@@ -489,7 +488,7 @@ function AdminTransactions() {
     return (
       <div className="admin-layout-shell flex min-h-screen bg-[#f8fafc]">
         <Sidebar role="admin" />
-        <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+        <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
           <Navbar />
           <main className="pt-20 px-4 sm:px-6 pb-6 max-w-7xl mx-auto">
             <div className="mb-8">
@@ -513,7 +512,7 @@ function AdminTransactions() {
   return (
     <div className="admin-layout-shell flex min-h-screen bg-[#f8fafc]">
       <Sidebar role="admin" />
-      <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+      <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
         <Navbar />
         <main className="pt-20 px-4 sm:px-6 pb-6 max-w-7xl mx-auto">
           {/* ── Page Header ── */}
@@ -527,7 +526,7 @@ function AdminTransactions() {
                 </span>
               </div>
               <p className="mt-2 text-gray-600 max-w-2xl">
-                Monitor all platform transactions, payments, and payouts.
+                Monitor platform payments and provider transfers.
               </p>
             </div>
             <button
@@ -699,7 +698,7 @@ function AdminTransactions() {
                                   <button
                                     onClick={() => setRetryTransaction(t)}
                                     className="rounded-lg p-1.5 text-gray-400 hover:bg-blue-50 hover:text-[#056db3] transition-colors"
-                                    title="Retry payout"
+                                    title="Retry transfer"
                                   >
                                     <RotateCcw className="h-4 w-4" />
                                   </button>

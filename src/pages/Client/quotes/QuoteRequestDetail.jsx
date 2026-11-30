@@ -249,7 +249,7 @@ const QuoteRequestDetail = () => {
 
             {/* Right Column - Sidebar Info */}
             <div className="hidden lg:block">
-              <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm sticky top-24">
+              <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm lg:sticky lg:top-24">
                 <h3 className="font-bold text-gray-900 mb-5">How it works</h3>
                 <ol className="relative border-l border-gray-200 ml-3 space-y-6 text-sm text-gray-600">
                   {isTargeted ? (

@@ -91,9 +91,7 @@ const LoginForm = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
-
-        .lf-wrap { font-family: 'Sora', sans-serif; width: 100%; }
+        .lf-wrap { width: 100%; }
 
         .lf-title {
           font-size: 28px;
@@ -152,7 +150,6 @@ const LoginForm = () => {
           flex: 1;
           border: none;
           outline: none;
-          font-family: 'Sora', sans-serif;
           font-size: 14px;
           color: #111827;
           background: transparent;
@@ -201,7 +198,6 @@ const LoginForm = () => {
           background: none;
           border: none;
           cursor: pointer;
-          font-family: 'Sora', sans-serif;
           padding: 0;
         }
 
@@ -212,7 +208,6 @@ const LoginForm = () => {
           height: 52px;
           background: #056db3;
           color: #fff;
-          font-family: 'Sora', sans-serif;
           font-size: 15px;
           font-weight: 700;
           border: none;

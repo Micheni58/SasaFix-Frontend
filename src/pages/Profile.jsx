@@ -1566,7 +1566,7 @@ const HelpSupport = () => (
       },
       {
         q: "How do I get paid?",
-        a: "Payments are released to your wallet after a job is marked complete and the client confirms. You can withdraw via M-Pesa from the Wallet page.",
+        a: "After you mark a job complete, the client can pay from the booking details page. Your earnings history is available under My Earnings.",
       },
       {
         q: "How do I update my availability?",

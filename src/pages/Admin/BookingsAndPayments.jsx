@@ -1,4 +1,4 @@
-// src/pages/admin/AdminBookings.jsx - Bookings (payouts moved to Transaction Monitor)
+// src/pages/admin/AdminBookings.jsx - Booking and payment records
 
 import { useMemo, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -14,7 +14,6 @@ import {
   TrendingUp,
   Receipt,
   DollarSign,
-  Wallet,
 } from "lucide-react";
 
 import bookingService from "../../api/bookingService";
@@ -459,7 +458,7 @@ function BookingsAndPayments() {
               isEmpty={stats.totalRevenue === 0}
             />
             <StatCard
-              icon={Wallet}
+              icon={DollarSign}
               iconBg="bg-[#dcfce7] text-[#16a34a]"
               label="Total Commission"
               value={formatCurrency(stats.totalCommission)}
@@ -479,8 +478,8 @@ function BookingsAndPayments() {
                 <Receipt className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-800">Looking for payouts or payment status?</p>
-                <p className="text-xs text-gray-500">Payments are automatic — view or retry them in Transaction Monitor</p>
+                <p className="text-sm font-semibold text-gray-800">Looking for payment status?</p>
+                <p className="text-xs text-gray-500">View transaction records in Transaction Monitor</p>
               </div>
             </div>
             <span className="text-sm font-medium text-[#056db3]">Open →</span>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { Link } from "react-router-dom";
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 import { useLocation } from "react-router-dom";
@@ -397,14 +398,28 @@ function Messages() {
                   <div className="flex flex-col items-center justify-center h-48 gap-2">
                     <MsgIcon />
 
-                    <p className="text-sm text-gray-400">
-                      No conversations yet
+                    <p className="text-sm font-semibold text-gray-700">
+                      {conversations.length === 0 ? "No conversations yet" : "No matching conversations"}
                     </p>
 
-                    {sidebarRole === "client" && (
-                      <p className="text-xs text-gray-300 text-center px-4">
-                        Book a service to start chatting with a provider
-                      </p>
+                    {conversations.length === 0 ? (
+                      <>
+                        <p className="px-4 text-center text-xs text-gray-400">
+                          {sidebarRole === "client"
+                            ? "Book a service to start chatting with a provider."
+                            : "New client conversations will appear here."}
+                        </p>
+                        {sidebarRole === "client" && (
+                          <Link
+                            to="/client/find-services"
+                            className="mt-1 rounded-lg bg-[#056db3] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#045a94]"
+                          >
+                            Find a service
+                          </Link>
+                        )}
+                      </>
+                    ) : (
+                      <p className="px-4 text-center text-xs text-gray-400">Try another search term.</p>
                     )}
                   </div>
                 ) : (

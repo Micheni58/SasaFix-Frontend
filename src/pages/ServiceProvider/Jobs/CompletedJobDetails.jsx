@@ -273,7 +273,7 @@ function CompletedJobDetails() {
             { task: 'Job Accepted', completed: true },
             { task: 'Work Started', completed: true },
             { task: 'Work Completed', completed: true },
-            { task: 'Payment Released', completed: true }
+            { task: 'Payment Processed', completed: false }
           ],
           raw: b
         };
@@ -539,7 +539,7 @@ function CompletedJobDetails() {
                   </div>
                 </div>
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3 mt-4">
-                  <p className="text-sm text-green-700 font-medium">✅ Payment released to your wallet</p>
+                  <p className="text-sm text-amber-700 font-medium">The job is complete. The client can now make payment.</p>
                 </div>
               </section>
             </div>
@@ -584,12 +584,12 @@ function CompletedJobDetails() {
                       <span>Job completed successfully</span>
                     </li>
                     <li className="flex gap-2">
-                      <span className="text-green-600 font-bold">✓</span>
-                      <span>Client approved the work</span>
+                      <span className="text-amber-600 font-bold">•</span>
+                      <span>Client payment is due</span>
                     </li>
                     <li className="flex gap-2">
-                      <span className="text-green-600 font-bold">✓</span>
-                      <span>Payment processed</span>
+                      <span className="text-gray-400 font-bold">○</span>
+                      <span className="text-gray-600">Payment status will update after the client pays</span>
                     </li>
                     {hasRating && ratingScore && (
                       <li className="flex gap-2">

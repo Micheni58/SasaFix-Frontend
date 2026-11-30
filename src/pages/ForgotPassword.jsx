@@ -34,14 +34,14 @@ export default function ForgotPassword() {
         .fp-sub { font-size: 14px; line-height: 1.7; color: #667085; margin-bottom: 28px; }
         .fp-label { display: block; font-size: 13px; font-weight: 600; color: #101828; margin-bottom: 8px; }
         .fp-input {
-          width: 100%; padding: 14px 16px; font-size: 14px; font-family: 'Sora', sans-serif;
+          width: 100%; padding: 14px 16px; font-size: 14px;
           border: 1.5px solid #E5E7EB; border-radius: 10px; color: #101828; outline: none;
           transition: border-color 0.2s, box-shadow 0.2s;
         }
         .fp-input:focus { border-color: #056db3; box-shadow: 0 0 0 3px rgba(5,109,179,0.12); }
         .fp-btn {
           width: 100%; margin-top: 20px; padding: 14px; font-size: 14px; font-weight: 700;
-          font-family: 'Sora', sans-serif; color: #fff; background: #056db3;
+          color: #fff; background: #056db3;
           border: none; border-radius: 10px; cursor: pointer; transition: background 0.2s, opacity 0.2s;
         }
         .fp-btn:hover:not(:disabled) { background: #045a94; }

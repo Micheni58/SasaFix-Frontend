@@ -262,7 +262,7 @@ function RescheduleProposedJobDetails() {
     pageTitle = "Reschedule Request";
     statusBadge = (
       <span className="px-4 py-2 rounded-full text-sm font-semibold bg-amber-100 text-amber-800">
-        ⏳ Waiting for Your Approval
+        ⏳ Waiting for Your Response
       </span>
     );
     statusMessage = "The client has requested a reschedule. Please review and respond.";

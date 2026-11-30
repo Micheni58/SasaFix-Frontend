@@ -209,8 +209,8 @@ function ProviderAvatar({ name, booking, size = 44 }) {
 function StatCardSkeleton() {
   return (
     <div className="min-h-28 rounded-xl border border-gray-200 bg-white p-4">
-      <div className="flex h-full items-center justify-between gap-4">
-        <div className="flex-1 space-y-2">
+      <div className="flex h-full items-center gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
           <div className="h-3 w-20 animate-pulse rounded bg-gray-200" />
           <div className="h-6 w-24 animate-pulse rounded bg-gray-200" />
         </div>
@@ -222,17 +222,17 @@ function StatCardSkeleton() {
 
 function StatCard({ label, value, icon, iconClass, loading }) {
   return (
-    <div className="min-h-28 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex h-full items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-sm font-medium text-gray-600">{label}</h2>
+    <div className="min-h-28 min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+      <div className="flex h-full items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-sm font-medium text-gray-600">{label}</h2>
           {loading ? (
             <div className="mt-2 h-6 w-20 animate-pulse rounded bg-gray-200" />
           ) : (
-            <p className="mt-2 font-mono text-xl font-bold text-gray-800">{value}</p>
+            <p className="mt-2 truncate font-mono text-base font-bold text-gray-800 sm:text-xl" title={String(value)}>{value}</p>
           )}
         </div>
-        <div className={`shrink-0 rounded-lg p-2 ${iconClass}`}>{icon}</div>
+        <div className={`flex shrink-0 items-center justify-center rounded-lg p-2 ${iconClass}`}>{icon}</div>
       </div>
     </div>
   );
@@ -395,8 +395,8 @@ function ClientDashboard() {
   ];
 
   const quickActions = [
-    { label: "Find a service", to: "/client/find-services", icon: Search },
-    { label: "My bookings", to: "/client/my-bookings", icon: Calendar },
+    { label: "Find Services", to: "/client/find-services", icon: Search },
+    { label: "My Bookings", to: "/client/my-bookings", icon: Calendar },
     { label: "Messages", to: "/client/messages", icon: MessageCircle },
     { label: "Transactions", to: "/client/transactions", icon: TrendingUp },
   ];
@@ -404,15 +404,15 @@ function ClientDashboard() {
   return (
     <div className="flex min-h-screen bg-[#f8fafc]">
       <Sidebar role="client" />
-      <div className="ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0 flex-1">
+      <div className="ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0 flex-1">
         <Navbar />
-        <main className="px-6 pb-6 pt-20">
+        <main className="min-w-0 px-3 pb-6 pt-20 sm:px-6">
           {/* ── Header ── */}
           <section className="mb-8">
             <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-3xl font-bold text-gray-800">
+                  <h1 className="text-2xl font-bold text-gray-800 sm:text-3xl">
                     {getGreeting()}, {displayName.split(" ")[0]}
                   </h1>
                   <span
@@ -442,22 +442,22 @@ function ClientDashboard() {
             </div>
 
             {/* Quick actions */}
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {quickActions.map((action) => (
                 <Link
                   key={action.label}
                   to={action.to}
-                  className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-[#056db3] hover:text-[#056db3]"
+                  className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm font-medium text-gray-600 transition-colors hover:border-[#056db3] hover:text-[#056db3] sm:flex-row sm:items-center sm:px-4 sm:py-2"
                 >
-                  <action.icon className="h-4 w-4" />
-                  {action.label}
+                  <action.icon className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 wrap-break-word leading-tight">{action.label}</span>
                 </Link>
               ))}
             </div>
           </section>
 
           {/* ── Stat cards ── */}
-          <section className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <section className="mb-8 grid grid-cols-1 gap-4 min-[375px]:grid-cols-2 lg:grid-cols-4">
             {loading
               ? Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
               : statCards.map((card) => (
@@ -615,6 +615,12 @@ function ClientDashboard() {
                   <p className="text-sm text-gray-500">
                     Once you book a service, it'll show up here.
                   </p>
+                  <Link
+                    to="/client/find-services"
+                    className="mt-1 rounded-lg bg-[#056db3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#045a94]"
+                  >
+                    Book your first service
+                  </Link>
                 </div>
               ) : (
                 <ul className="divide-y divide-gray-100">
@@ -623,9 +629,30 @@ function ClientDashboard() {
                     return (
                       <li
                         key={booking.id}
-                        className="dark-dashboard-hover flex flex-col gap-3 px-6 py-4 transition-colors hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between"
+                        className="dark-dashboard-hover flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-gray-50 sm:px-6 sm:py-4 sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-3 sm:hidden">
+                          <ProviderAvatar
+                            name={booking.providerName || booking.worker}
+                            booking={booking}
+                            size={44}
+                          />
+                          <div className="min-w-0">
+                            <p className="wrap-break-word font-semibold text-gray-800">
+                              {booking.service || "Service unavailable"}
+                            </p>
+                            <p className="mt-1 wrap-break-word text-sm text-gray-500">
+                              <span className="font-medium text-gray-600">Provider:</span>{" "}
+                              {booking.providerName || booking.worker || "Provider unavailable"}
+                            </p>
+                            <p className="wrap-break-word text-sm text-gray-500">
+                              <span className="font-medium text-gray-600">Date:</span>{" "}
+                              {formatDateToWords(booking.date)}{booking.time ? ` · ${booking.time}` : ""}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
                           <ProviderAvatar
                             name={booking.providerName || booking.worker}
                             booking={booking}
@@ -642,7 +669,22 @@ function ClientDashboard() {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-4 sm:justify-end">
+                        <div className="grid grid-cols-2 items-center gap-x-3 gap-y-2 text-sm sm:hidden">
+                          <span className="text-gray-500">Status</span>
+                          <span className={`justify-self-start rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLES[booking.status] || "bg-gray-100 text-gray-700"}`}>
+                            {booking.status || "Pending"}
+                          </span>
+                          <span className="text-gray-500">Amount</span>
+                          <span className="min-w-0 wrap-break-word text-right font-mono font-semibold text-gray-800">
+                            {booking.amount || formatAmount(booking.amountRaw)}
+                          </span>
+                          <span />
+                          <Link to={route} className="justify-self-end text-sm font-medium text-[#056db3] hover:underline">
+                            View booking
+                          </Link>
+                        </div>
+
+                        <div className="hidden min-w-0 items-center gap-4 sm:flex sm:justify-end">
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-semibold ${
                               STATUS_STYLES[booking.status] || "bg-gray-100 text-gray-700"

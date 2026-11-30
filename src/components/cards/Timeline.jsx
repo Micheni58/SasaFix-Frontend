@@ -3,11 +3,20 @@
 import { CheckCircle2, XCircle } from "lucide-react";
 
 export function Timeline({ items }) {
+  const visibleItems = (items || [])
+    .filter((item) => !/client approved|work approved|escrow|wallet|withdraw/i.test(item.task || ""))
+    .map((item) => ({
+      ...item,
+      task: /payment released|funds released/i.test(item.task || "")
+        ? "Payment Processed"
+        : item.task,
+    }));
+
   return (
     <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
       <h2 className="text-xl font-bold text-gray-800 mb-6">Booking Timeline</h2>
       <div className="space-y-4">
-        {items.map((item, index) => (
+        {visibleItems.map((item, index) => (
           <div key={index} className="flex items-start gap-4">
             <div className="shrink-0 mt-1">
               {item.completed ? (

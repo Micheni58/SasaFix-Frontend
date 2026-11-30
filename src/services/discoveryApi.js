@@ -25,9 +25,12 @@ export async function searchProviders(params = {}) {
     throw new Error("Failed to load providers.");
   }
 
-  const payload = await response.json();
-  const data = payload?.data || payload;
-  const providers = data.providers || data.items || data.results || [];
+  const payload = await response.json().catch(() => ({}));
+  const responseData = payload?.data || payload;
+  const data = responseData && typeof responseData === "object" && !Array.isArray(responseData)
+    ? responseData
+    : {};
+  const providers = [data.providers, data.items, data.results].find(Array.isArray) || [];
 
   return {
     ...data,

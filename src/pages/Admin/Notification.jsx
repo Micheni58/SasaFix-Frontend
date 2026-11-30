@@ -1,7 +1,7 @@
 // src/pages/Admin/Notification.jsx - Fully Functional with Real Data
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, DollarSign, MessageCircle, Bell, Trash2, Loader2, RefreshCw, Users, CheckCircle, Clock3, Package, TrendingUp, Wallet,Calendar} from "lucide-react";
+import { AlertTriangle, DollarSign, MessageCircle, Bell, Trash2, Loader2, RefreshCw, Users, CheckCircle, Clock3, Package, TrendingUp, Calendar} from "lucide-react";
 import {
     deleteNotification,
     fetchNotifications,
@@ -23,7 +23,7 @@ function IconFor({ type }) {
         case "booking":
             return <Calendar className="h-5 w-5 text-[#056db3]" />;
         case "payment":
-            return <Wallet className="h-5 w-5 text-emerald-600" />;
+            return <DollarSign className="h-5 w-5 text-emerald-600" />;
         case "message":
             return <MessageCircle className="h-5 w-5 text-purple-600" />;
         case "report":

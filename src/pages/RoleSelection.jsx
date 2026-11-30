@@ -62,8 +62,7 @@ const RoleSelection = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-['Sora',sans-serif]">
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');`}</style>
+    <div className="min-h-screen bg-gray-50">
       <HomeNavbar authVariant />
       <div className="flex flex-col items-center justify-center px-4 pb-10 pt-28 sm:pt-32">
       {/* Logo */}

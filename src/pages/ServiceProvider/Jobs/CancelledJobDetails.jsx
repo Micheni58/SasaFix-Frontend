@@ -412,7 +412,7 @@ function CancelledJobDetails() {
             { task: 'Job Accepted', completed: false },
             { task: 'Work Started', completed: false },
             { task: 'Job Cancelled', completed: true },
-            { task: 'Payment Released', completed: false }
+            { task: 'Payment Processed', completed: false }
           ],
           raw: b
         };

@@ -40,11 +40,9 @@ export default function Login() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Sora', sans-serif; }
 
-        .sh-root { font-family: 'Sora', sans-serif; min-height: 100vh; display: flex; padding-top: 72px; }
+        .sh-root { min-height: 100vh; display: flex; padding-top: 72px; }
 
         .sh-left {
           width: 50%;
@@ -122,7 +120,7 @@ export default function Login() {
           background: rgba(3, 30, 50, 0.88);
           backdrop-filter: blur(12px);
           padding: 14px 20px;
-          font-family: 'Sora', sans-serif; font-size: 12px;
+          font-size: 12px;
           color: rgba(255,255,255,0.7); font-weight: 500;
           z-index: 10; letter-spacing: 0.1px;
         }

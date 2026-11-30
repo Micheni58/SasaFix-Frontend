@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
-  MessageSquare, Flag, Loader2, Wallet, CheckCircle2,
+    MessageSquare, Flag, Loader2, CheckCircle2,
   XCircle, AlertCircle, CreditCard, ArrowLeft
 } from "lucide-react";
 import bookingService from "../../../api/bookingService";
@@ -660,7 +660,7 @@ function CompletedBookingDetails() {
             { task: "Provider Accepted", completed: true },
             { task: "Work In Progress", completed: true },
             { task: "Work Completed", completed: true },
-            { task: "Payment Pending", completed: isPaid },
+            { task: "Payment Processed", completed: isPaid },
         ],
     };
 
@@ -723,7 +723,6 @@ function CompletedBookingDetails() {
                                 isRejected={false}
                                 isCancelled={false}
                                 isCompleted={true}
-                                isApproved={false}
                             />
                         </div>
 

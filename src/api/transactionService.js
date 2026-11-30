@@ -1,4 +1,4 @@
-// src/api/transactionService.js - Transaction History & Earnings (No Wallet)
+// src/api/transactionService.js - Transaction History & Earnings
 
 import axios from "axios";
 
@@ -96,6 +96,43 @@ export async function getTransactionHistory(userId, params = {}) {
  */
 export async function getProviderTransactions(providerId, params = {}) {
   return getTransactionHistory(providerId, params);
+}
+
+/**
+ * Get transaction history using the service-provider table ID.
+ */
+export async function getProviderTransactionsByProviderId(providerId, params = {}) {
+  try {
+    const queryParams = new URLSearchParams();
+    if (params.status) queryParams.append("status", params.status);
+    if (params.type) queryParams.append("type", params.type);
+    if (params.limit) queryParams.append("limit", params.limit);
+    if (params.offset) queryParams.append("offset", params.offset);
+
+    const url = `/transactions/provider/${providerId}/transactions${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
+    const response = await client.get(url);
+    const data = response.data || {};
+
+    return {
+      transactions: normalizeTransactions(data.transactions || []),
+      total: data.total || 0,
+      limit: data.limit || params.limit || 50,
+      offset: data.offset || params.offset || 0,
+      raw: data,
+    };
+  } catch (error) {
+    if (error.response && error.response.status === 404) {
+      console.warn("Provider transaction history endpoint not found - returning empty array");
+      return {
+        transactions: [],
+        total: 0,
+        limit: params.limit || 50,
+        offset: params.offset || 0,
+        raw: {},
+      };
+    }
+    throw handleError(error);
+  }
 }
 
 /**
@@ -323,6 +360,7 @@ const transactionService = {
   // Transaction history
   getTransactionHistory,
   getProviderTransactions,
+  getProviderTransactionsByProviderId,
   getClientTransactions,
   getTransaction,
   getTransactionStatus,

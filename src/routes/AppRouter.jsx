@@ -43,6 +43,7 @@ import ReportAndAnalytics from "../pages/Admin/ReportsAndAnalytics";
 import BookingsAndPayments from "../pages/Admin/BookingsAndPayments";
 import BookingsAndPaymentsDetails from "../pages/Admin/BookingsAndPaymentDetails";
 import Users from "../pages/Admin/Users";
+import AdminUserDetails from "../pages/Admin/AdminUserDetails";
 import Reviews from "../pages/ServiceProvider/Reviews";
 import CancelledJobDetails from "../pages/ServiceProvider/Jobs/CancelledJobDetails";
 import UpcomingBookingDetails from "../pages/Client/bookings/UpComingBookingDetails";
@@ -185,6 +186,10 @@ export default function AppRouter() {
           <Route
             path="/admin/users"
             element={protectedRoute("admin", <Users />)}
+          />
+          <Route
+            path="/admin/users/:userId"
+            element={protectedRoute("admin", <AdminUserDetails />)}
           />
           <Route
             path="/admin/service-providers"

@@ -39,11 +39,9 @@ export default function AuthSplitLayout({ children }) {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Sora', sans-serif; }
 
-        .sh-root { font-family: 'Sora', sans-serif; min-height: 100vh; display: flex; padding-top: 72px; }
+        .sh-root { min-height: 100vh; display: flex; padding-top: 72px; }
 
         .sh-left {
           width: 50%;

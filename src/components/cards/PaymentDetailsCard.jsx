@@ -8,7 +8,6 @@ export function PaymentDetailsCard({
   isRejected,
   isCancelled,
   isCompleted,
-  isApproved,
 }) {
   return (
     <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
@@ -35,13 +34,9 @@ export function PaymentDetailsCard({
           </span>
         </div>
       </div>
-      {isPaid && isApproved ? (
+      {isPaid ? (
         <div className="text-sm text-green-600 bg-green-50 border border-green-200 rounded-lg p-3 mt-4">
           ✅ Payment completed successfully
-        </div>
-      ) : isPaymentPending ? (
-        <div className="text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4">
-          ⏳ Payment pending - Please complete payment
         </div>
       ) : isPaymentProcessing ? (
         <div className="text-sm text-blue-600 bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
@@ -57,11 +52,15 @@ export function PaymentDetailsCard({
         </div>
       ) : isCompleted ? (
         <p className="text-sm text-[#056db3] bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
-          Work is complete! Please review and approve or reject.
+          Work is complete. Payment is now due from the client.
         </p>
+      ) : isPaymentPending ? (
+        <div className="text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4">
+          ⏳ Payment pending - Please complete payment
+        </div>
       ) : (
         <p className="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-lg p-3 mt-4">
-          Payment will be processed after the work is completed and approved.
+          Payment becomes due after the provider completes the work.
         </p>
       )}
     </section>

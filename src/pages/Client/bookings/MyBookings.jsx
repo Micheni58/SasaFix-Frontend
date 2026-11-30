@@ -12,12 +12,14 @@ import {
   Inbox,
   CheckCircle,
   Clock,
+  MessageCircle,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import bookingService from "../../../api/bookingService";
 import Sidebar from "../../../layout/Sidebar";
 import Navbar from "../../../components/Navbar";
 import { useToast } from "../../../components/ui/ToastProvider";
+import ConfirmationModal from "../../../components/ui/ConfirmationModal";
 
 const tabs = ["Upcoming", "In Progress", "Completed", "Rescheduled", "Cancelled", "Paid"];
 
@@ -40,9 +42,11 @@ const emptyStateConfigs = {
   "Upcoming": {
     icon: Calendar,
     title: "No Upcoming Bookings",
-    description: "You don't have any upcoming bookings. Schedule a service to get started.",
+    description: "You don't have any upcoming bookings. Find a trusted provider and book your first service.",
     color: "bg-purple-50",
     iconColor: "text-purple-500",
+    actionLabel: "Find a service",
+    actionTo: "/client/find-services",
   },
   "In Progress": {
     icon: Clock3,
@@ -179,7 +183,23 @@ function SkeletonRow() {
 
 function SkeletonLoader() {
   return (
-    <div className="overflow-x-auto">
+    <>
+      <div className="divide-y divide-gray-100 sm:hidden">
+        {[...Array(3)].map((_, index) => (
+          <div key={index} className="space-y-3 p-4">
+            <div className="flex items-center gap-3">
+              <div className="h-11 w-11 animate-pulse rounded-full bg-gray-200" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="h-4 w-2/3 animate-pulse rounded bg-gray-200" />
+                <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+              </div>
+            </div>
+            <div className="h-12 animate-pulse rounded-lg bg-gray-100" />
+            <div className="h-9 animate-pulse rounded-lg bg-gray-200" />
+          </div>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto sm:block">
       <table className="w-full table-auto min-w-200">
         <thead className="border-b border-gray-200 bg-gray-50">
           <tr>
@@ -198,11 +218,12 @@ function SkeletonLoader() {
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }
 
-function EmptyState({ icon: Icon, title, description, color, iconColor }) {
+function EmptyState({ icon: Icon, title, description, color, iconColor, actionLabel, actionTo }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
       <div className={`rounded-full ${color} p-6 mb-6`}>
@@ -210,6 +231,14 @@ function EmptyState({ icon: Icon, title, description, color, iconColor }) {
       </div>
       <h3 className="text-2xl font-bold text-gray-800 mb-3">{title}</h3>
       <p className="text-gray-500 max-w-md">{description}</p>
+      {actionLabel && actionTo && (
+        <Link
+          to={actionTo}
+          className="mt-5 rounded-lg bg-[#056db3] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#045a94]"
+        >
+          {actionLabel}
+        </Link>
+      )}
     </div>
   );
 }
@@ -287,18 +316,49 @@ function getStatusSubtext(booking) {
 
   if (status === "Reschedule Requested") {
     return initiator === "client"
-      ? " Waiting for provider approval"
+      ? " Waiting for provider response"
       : " Provider requested reschedule";
   }
   if (status === "Reschedule Proposed") {
     return initiator === "provider" || initiator === "service_provider"
-      ? " Please review new time"
+      ? " Please respond to the new time"
       : "Provider proposed new time";
   }
   if (status === "Reschedule Confirmed") {
     return " Reschedule confirmed";
   }
   return null;
+}
+
+function getMobileStatusMessage(booking, needsClientResponse) {
+  if (needsClientResponse) return "The provider proposed a new time. Review and respond to the proposal.";
+
+  switch (booking.status) {
+    case "Pending":
+    case "Upcoming":
+    case "Accepted":
+    case "New Requests":
+      return booking.status === "Pending" || booking.status === "New Requests"
+        ? "Waiting for the provider to respond to your request."
+        : "Your service is scheduled with the provider.";
+    case "In Progress":
+      return "The provider is currently working on your service.";
+    case "Completed":
+      return "The work is complete. Payment is due for this booking.";
+    case "Paid":
+      return "Payment is complete. View your booking receipt and details.";
+    case "Cancelled":
+      return "This booking has been cancelled.";
+    case "Reschedule Requested":
+      return "Your request to change the booking time is waiting for the provider.";
+    case "Reschedule Proposed":
+      return "The provider proposed a new time for your booking.";
+    case "Reschedule Confirmed":
+    case "Rescheduled":
+      return "The booking time has been updated.";
+    default:
+      return "View the booking for its latest details and status.";
+  }
 }
 
 function MyBookings() {
@@ -308,6 +368,7 @@ function MyBookings() {
   const [refreshing, setRefreshing] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [bookingToCancel, setBookingToCancel] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
@@ -333,6 +394,33 @@ function MyBookings() {
     } finally {
       setLoading(false);
       setRefreshing(false);
+    }
+  };
+
+  const requestCancelBooking = (booking) => {
+    if (booking.status === "In Progress") {
+      toast.warning("Cancellation unavailable", "In-progress bookings cannot be cancelled right now.");
+      setOpenMenuId(null);
+      return;
+    }
+    setBookingToCancel(booking);
+    setOpenMenuId(null);
+  };
+
+  const handleCancelBooking = async () => {
+    if (!bookingToCancel) return;
+    setActionLoading(true);
+    try {
+      await bookingService.cancelBooking(bookingToCancel.id);
+      await fetchBookings();
+      toast.success("Booking cancelled");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to cancel booking");
+    } finally {
+      setActionLoading(false);
+      setBookingToCancel(null);
+      setOpenMenuId(null);
     }
   };
 
@@ -386,11 +474,11 @@ function MyBookings() {
       <Sidebar role="client" />
       <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
         <Navbar />
-        <main className="min-w-0 pt-20 px-6 pb-6">
+        <main className="min-w-0 pt-20 px-3 pb-6 sm:px-6">
           <div className="mx-auto w-full min-w-0 max-w-7xl">
             <section className="mb-6 flex items-center justify-between flex-wrap gap-4">
               <div>
-                <h1 className="text-3xl font-semibold text-gray-800">My Bookings</h1>
+                <h1 className="text-2xl font-semibold text-gray-800 sm:text-3xl">My Bookings</h1>
                 <p className="mt-1 text-sm text-gray-600">View and manage all your service bookings</p>
               </div>
               <button
@@ -452,9 +540,12 @@ function MyBookings() {
                   description={getEmptyState(activeTab).description}
                   color={getEmptyState(activeTab).color}
                   iconColor={getEmptyState(activeTab).iconColor}
+                  actionLabel={getEmptyState(activeTab).actionLabel}
+                  actionTo={getEmptyState(activeTab).actionTo}
                 />
               ) : (
-                <div className="overflow-x-auto">
+                <>
+                <div className="hidden overflow-x-auto sm:block">
                   <table className="w-full table-auto">
                     <thead className="border-b border-gray-200 bg-gray-50">
                       <tr>
@@ -592,26 +683,7 @@ function MyBookings() {
                                    booking.status !== "Reschedule Confirmed" &&
                                    booking.status !== "Cancelled" && (
                                     <button
-                                      onClick={async () => {
-                                        if (booking.status === 'In Progress') {
-                                          toast.warning('Cancellation unavailable', 'In-progress bookings cannot be cancelled right now.');
-                                          setOpenMenuId(null);
-                                          return;
-                                        }
-                                        if (!window.confirm('Cancel this booking?')) return;
-                                        try {
-                                          setActionLoading(true);
-                                          await bookingService.cancelBooking(booking.id);
-                                          await fetchBookings();
-                                          toast.success('Booking cancelled');
-                                        } catch (e) {
-                                          console.error(e);
-                                          toast.error('Failed to cancel booking');
-                                        } finally {
-                                          setActionLoading(false);
-                                          setOpenMenuId(null);
-                                        }
-                                      }}
+                                      onClick={() => requestCancelBooking(booking)}
                                       className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-gray-50"
                                     >
                                       Cancel
@@ -626,11 +698,167 @@ function MyBookings() {
                     </tbody>
                   </table>
                 </div>
+                <div className="divide-y divide-gray-100 sm:hidden">
+                  {filteredBookings.map((booking) => {
+                    const providerName = getProviderName(booking);
+                    const providerPhoto = getProviderPhoto(booking);
+                    const bookingRoute = getBookingRoute(booking);
+                    const displayStatus = getDisplayStatus(booking);
+                    const statusSubtext = getStatusSubtext(booking);
+                    const isRescheduleState = [
+                      "Reschedule Requested",
+                      "Reschedule Proposed",
+                      "Reschedule Confirmed",
+                    ].includes(booking.status);
+                    const isProviderInitiated = ["provider", "service_provider", "service-provider"]
+                      .includes(getRescheduleInitiator(booking));
+                    const needsClientResponse = booking.status === "Reschedule Proposed" && isProviderInitiated;
+                    const canCancel = ![
+                      "Completed",
+                      "Paid",
+                      "Rescheduled",
+                      "Reschedule Requested",
+                      "Reschedule Proposed",
+                      "Reschedule Confirmed",
+                      "Cancelled",
+                    ].includes(booking.status);
+                    const amount = booking.amount || "KES 0";
+                    const rawAmount = Number(booking.amountRaw || booking.raw?.amount || 0);
+                    const isPremium = !!(
+                      booking.raw?.service_provider?.premium ||
+                      booking.raw?.service_provider?.is_premium
+                    );
+                    const platformFee = rawAmount
+                      ? Math.round(rawAmount * (isPremium ? 0.05 : 0.1))
+                      : 0;
+                    const actionLabel = needsClientResponse
+                      ? "Respond"
+                      : booking.status === "Completed"
+                        ? "Pay now"
+                        : booking.status === "Paid"
+                          ? "View receipt"
+                          : "View booking";
+
+                    return (
+                      <article key={`mobile-${booking.id}`} className="relative space-y-3 p-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#056db3] text-sm font-semibold text-white shadow-sm ring-2 ring-[#056db3]/15">
+                            {providerPhoto ? (
+                              <img src={providerPhoto} alt={providerName} className="h-full w-full object-cover" />
+                            ) : (
+                              getProviderInitials(booking)
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="wrap-break-word font-semibold text-gray-800">
+                              {booking.service || "Service unavailable"}
+                            </p>
+                            <p className="wrap-break-word text-sm text-gray-500">{providerName}</p>
+                          </div>
+                          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[displayStatus] || "bg-gray-100 text-gray-700"}`}>
+                            {displayStatus}
+                          </span>
+                        </div>
+
+                        {booking.details && (
+                          <p className="wrap-break-word text-sm leading-relaxed text-gray-600">
+                            {booking.details}
+                          </p>
+                        )}
+
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                          <span className="text-gray-500">Date &amp; time</span>
+                          <span className="wrap-break-word text-right text-gray-700">
+                            {formatBookingDate(booking.date)}{booking.time ? ` · ${booking.time}` : ""}
+                          </span>
+                          <span className="text-gray-500">Location</span>
+                          <span className="wrap-break-word text-right text-gray-700">
+                            {booking.location || "Not specified"}
+                          </span>
+                          <span className="text-gray-500">Amount</span>
+                          <span className="wrap-break-word text-right font-semibold text-gray-800">
+                            {amount}
+                          </span>
+                          <span className="text-gray-500">Platform fee</span>
+                          <span className="text-right text-gray-600">KES {platformFee.toLocaleString()}</span>
+                          {isRescheduleState && booking.raw?.proposed_scheduled_date && (
+                            <>
+                              <span className="text-gray-500">Proposed date</span>
+                              <span className="text-right text-gray-700">
+                                {formatBookingDate(booking.raw.proposed_scheduled_date)}
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        <div className={`rounded-lg p-3 text-sm ${
+                          needsClientResponse || booking.status === "Completed"
+                            ? "bg-blue-50 text-blue-800"
+                            : "bg-gray-50 text-gray-600"
+                        }`}>
+                          <p className="font-medium">{getMobileStatusMessage(booking, needsClientResponse)}</p>
+                          {statusSubtext && <p className="mt-1 text-xs opacity-80">{statusSubtext.trim()}</p>}
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-1">
+                          <Link
+                            to={bookingRoute}
+                            className="flex-1 rounded-lg bg-[#056db3] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#045a94]"
+                          >
+                            {actionLabel}
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => setOpenMenuId(openMenuId === booking.id ? null : booking.id)}
+                            className="rounded-lg border border-gray-200 p-2.5 text-gray-600 hover:bg-gray-50"
+                            aria-label="More booking actions"
+                            aria-expanded={openMenuId === booking.id}
+                          >
+                            <EllipsisVertical className="h-5 w-5" />
+                          </button>
+                        </div>
+
+                        {openMenuId === booking.id && (
+                          <div className="absolute right-4 bottom-14 z-20 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                            <Link
+                              to={`/client/messages?provider=${booking.serviceProviderId || booking.raw?.service_provider_id || ""}`}
+                              className="flex items-center gap-2 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+                              onClick={() => setOpenMenuId(null)}
+                            >
+                              <MessageCircle className="h-4 w-4" />
+                              Message provider
+                            </Link>
+                            {canCancel && (
+                              <button
+                                type="button"
+                                onClick={() => requestCancelBooking(booking)}
+                                className="w-full px-3 py-2.5 text-left text-sm text-red-600 hover:bg-gray-50"
+                              >
+                                Cancel booking
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+                </>
               )}
             </section>
           </div>
         </main>
       </div>
+      <ConfirmationModal
+        isOpen={Boolean(bookingToCancel)}
+        onClose={() => setBookingToCancel(null)}
+        onConfirm={handleCancelBooking}
+        title="Cancel this booking?"
+        message="Are you sure you want to cancel this booking? The provider will be notified."
+        confirmLabel="Cancel booking"
+        isDestructive
+        isLoading={actionLoading}
+      />
     </div>
   );
 }

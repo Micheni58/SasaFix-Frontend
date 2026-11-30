@@ -18,7 +18,6 @@ import {
   Activity,
   CreditCard,
   Download,
-  Wallet,
 } from "lucide-react";
 import {
   LineChart,
@@ -67,7 +66,6 @@ function getStatusStyles(status) {
     "Cancelled": "bg-red-100 text-red-700",
     "New Requests": "bg-amber-50 text-amber-700",
     "Accepted": "bg-green-200 text-green-700",
-    "Approved": "bg-green-100 text-green-700",
     "Rejected": "bg-red-100 text-red-700",
     "Paid": "bg-emerald-100 text-emerald-700",
     "Rescheduled": "bg-purple-100 text-purple-700",
@@ -84,7 +82,6 @@ function getStatusIcon(status) {
     "Cancelled": XCircle,
     "New Requests": AlertTriangle,
     "Accepted": CheckCircle,
-    "Approved": CheckCircle,
     "Rejected": XCircle,
     "Paid": CheckCircle,
     "Rescheduled": Clock,
@@ -509,7 +506,7 @@ function AdminDashboard() {
       "accepted": "Accepted",
       "in progress": "In Progress",
       "completed": "Completed",
-      "approved": "Approved",
+      "approved": "Completed",
       "rejected": "Rejected",
       "cancelled": "Cancelled",
       "paid": "Paid",
@@ -518,7 +515,6 @@ function AdminDashboard() {
       "Accepted": "Accepted",
       "In Progress": "In Progress",
       "Completed": "Completed",
-      "Approved": "Approved",
       "Rejected": "Rejected",
       "Cancelled": "Cancelled",
       "Paid": "Paid",
@@ -678,7 +674,7 @@ function AdminDashboard() {
                 <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-blue-100 rounded-lg">
-                      <Wallet className="h-5 w-5 text-blue-600" />
+                      <DollarSign className="h-5 w-5 text-blue-600" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-500">Total Revenue</p>

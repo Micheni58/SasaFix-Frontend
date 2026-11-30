@@ -628,7 +628,7 @@ const HelpSupport = () => (
       },
       {
         q: "How do I pay for services?",
-        a: "ServiceHub supports M-Pesa and card payments. Manage payment methods in your Wallet.",
+        a: "Pay for a completed service using the payment options shown on its booking details page.",
       },
       {
         q: "How do I report a provider?",

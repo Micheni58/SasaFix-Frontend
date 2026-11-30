@@ -1,7 +1,7 @@
 // src/pages/ClientTransactions.jsx - Payment history with transaction summary (CSV & PDF)
 
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
     ArrowUpRight,
     ShoppingBag,
@@ -701,16 +701,22 @@ function ClientTransactions() {
                             </p>
 
                             {!hasTransactions ? (
-                                <div className="space-y-4">
-                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50">
+                                <div className="flex flex-col items-start gap-3 rounded-lg bg-blue-50 p-4">
+                                    <div className="flex items-start gap-3">
                                         <div className="mt-1 rounded-full bg-[#056db3] p-1.5 shrink-0">
                                             <ShoppingBag className="h-4 w-4 text-white" />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-semibold text-gray-800">Book a Service</p>
-                                            <p className="text-xs text-gray-500">Find a provider and book your first service</p>
+                                            <p className="text-sm font-semibold text-gray-800">No payments yet</p>
+                                            <p className="text-xs text-gray-500">Your completed service payments will appear here.</p>
                                         </div>
                                     </div>
+                                    <Link
+                                        to="/client/find-services"
+                                        className="rounded-lg bg-[#056db3] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#045a94]"
+                                    >
+                                        Book your first service
+                                    </Link>
                                 </div>
                             ) : (
                                 <div className="space-y-3">
@@ -736,7 +742,7 @@ function ClientTransactions() {
 
                         <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 shadow-sm">
                             <h2 className="text-base sm:text-lg font-bold text-gray-800 mb-1">How payments work</h2>
-                            <p className="text-xs sm:text-sm text-gray-500 mb-4">No wallet, no top-ups — just pay as you go</p>
+                            <p className="text-xs sm:text-sm text-gray-500 mb-4">Pay for each completed service when prompted</p>
 
                             <div className="space-y-3">
                                 <div className="flex items-start gap-3 p-3 rounded-lg bg-gray-50">
@@ -782,9 +788,20 @@ function ClientTransactions() {
                         </div>
 
                         {!hasTransactions ? (
-                            <div className="p-8 text-center text-gray-500 text-sm">
-                                <History className="mx-auto h-12 w-12 text-gray-300 mb-3" />
-                                No completed transactions for this period. Book a service to see your payment history here.
+                            <div className="flex flex-col items-center p-8 text-center">
+                                <div className="mb-3 rounded-full bg-blue-50 p-4">
+                                    <History className="h-10 w-10 text-[#056db3]" />
+                                </div>
+                                <h3 className="font-semibold text-gray-800">No transactions yet</h3>
+                                <p className="mt-1 max-w-md text-sm text-gray-500">
+                                    Completed payments for this period will appear here after you book a service.
+                                </p>
+                                <Link
+                                    to="/client/find-services"
+                                    className="mt-4 rounded-lg bg-[#056db3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#045a94]"
+                                >
+                                    Find a service
+                                </Link>
                             </div>
                         ) : (
                             <div className="overflow-x-auto w-full">

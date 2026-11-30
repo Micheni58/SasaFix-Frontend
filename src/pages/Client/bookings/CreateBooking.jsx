@@ -1112,7 +1112,7 @@ function CreateBooking() {
                           <p className="text-xs text-gray-400 mt-1">
                             {isFixedPrice
                               ? "Fixed price for this service. Payment is collected after job completion."
-                              : "Payment is collected after job completion. A service fee is deducted from the provider's payout."}
+                              : "Payment is due after job completion. The provider's earnings are calculated after the service fee."}
                           </p>
                         </div>
                       </div>

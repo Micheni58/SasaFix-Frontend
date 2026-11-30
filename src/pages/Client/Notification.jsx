@@ -88,16 +88,16 @@ function EmptyState({ icon: Icon, title, description }) {
 
 function SkeletonNotificationItem() {
     return (
-        <div className="flex items-center gap-4 rounded-lg px-4 py-3 bg-white">
-            <div className="shrink-0">
-                <div className="h-10 w-10 rounded-lg bg-gray-200 animate-pulse" />
+        <div className="flex flex-col gap-3 rounded-lg bg-white px-3 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4">
+            <div className="flex min-w-0 items-start gap-3 sm:flex-1 sm:items-center">
+                <div className="h-10 w-10 shrink-0 rounded-lg bg-gray-200 animate-pulse" />
+                <div className="min-w-0 flex-1 space-y-2">
+                    <div className="h-4 w-3/4 max-w-48 animate-pulse rounded bg-gray-200" />
+                    <div className="h-3 w-full max-w-64 animate-pulse rounded bg-gray-200" />
+                    <div className="h-3 w-24 animate-pulse rounded bg-gray-200" />
+                </div>
             </div>
-            <div className="flex-1 min-w-0 space-y-2">
-                <div className="h-4 w-48 animate-pulse rounded bg-gray-200" />
-                <div className="h-3 w-64 animate-pulse rounded bg-gray-200" />
-                <div className="h-3 w-24 animate-pulse rounded bg-gray-200" />
-            </div>
-            <div className="ml-auto flex shrink-0 items-center gap-3 sm:ml-0 sm:gap-4">
+            <div className="ml-13 flex shrink-0 items-center justify-end gap-3 border-t border-gray-100 pt-2 sm:ml-0 sm:border-0 sm:pt-0 sm:gap-4">
                 <div className="h-3 w-16 animate-pulse rounded bg-gray-200" />
                 <div className="h-2 w-2 rounded-full bg-gray-200 animate-pulse" />
                 <div className="h-4 w-4 animate-pulse rounded bg-gray-200" />
@@ -291,7 +291,7 @@ export default function ClientNotification() {
         return (
             <div className="flex min-h-screen overflow-x-hidden bg-[#f8fafc]">
                 <Sidebar role="client" />
-                <div className="min-w-0 flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300">
+                <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
                     <Navbar />
                     <main className="min-w-0 px-4 pb-6 pt-20 sm:px-6">
                         <div className="max-w-5xl mx-auto">
@@ -314,7 +314,7 @@ export default function ClientNotification() {
     return (
         <div className="flex min-h-screen overflow-x-hidden bg-[#f8fafc]">
             <Sidebar role="client" />
-            <div className="min-w-0 flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300">
+            <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
                 <Navbar />
                 <main className="min-w-0 px-4 pb-6 pt-20 sm:px-6">
                     <div className="max-w-5xl mx-auto">
@@ -406,29 +406,29 @@ export default function ClientNotification() {
                                             <div
                                                 key={n.id}
                                                 onClick={() => markRead(n.id)}
-                                                className={`flex flex-wrap items-center gap-3 rounded-lg px-3 py-3 cursor-pointer transition-colors sm:flex-nowrap sm:gap-4 sm:px-4 ${
+                                                className={`flex flex-col gap-3 rounded-lg px-3 py-3 cursor-pointer transition-colors sm:flex-row sm:items-center sm:gap-4 sm:px-4 ${
                                                     n.read ? "bg-white hover:bg-gray-50" : "bg-blue-50 hover:bg-blue-100"
                                                 }`}
                                             >
-                                                <div className="shrink-0">
-                                                    <div className="h-10 w-10 flex items-center justify-center rounded-lg bg-white border border-gray-100">
+                                                <div className="flex min-w-0 items-start gap-3 sm:flex-1 sm:items-center">
+                                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-100 bg-white">
                                                         <IconFor type={n.type} />
+                                                    </div>
+
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className={`wrap-break-word text-sm ${n.read ? "font-medium" : "font-semibold"} text-gray-900`}>
+                                                            {n.title}
+                                                        </p>
+                                                        <p className="mt-0.5 wrap-break-word whitespace-normal text-sm text-gray-600">{n.text || n.body}</p>
+                                                        {n.relatedBookingId && (
+                                                            <p className="mt-0.5 text-xs text-[#056db3]">
+                                                                Booking #{n.relatedBookingId}
+                                                            </p>
+                                                        )}
                                                     </div>
                                                 </div>
 
-                                                <div className="flex-1 min-w-0">
-                                                    <p className={`text-sm ${n.read ? "font-medium" : "font-semibold"} text-gray-900`}>
-                                                        {n.title}
-                                                    </p>
-                                                    <p className="mt-0.5 text-sm text-gray-600 truncate">{n.text || n.body}</p>
-                                                    {n.relatedBookingId && (
-                                                        <p className="mt-0.5 text-xs text-[#056db3]">
-                                                            Booking #{n.relatedBookingId}
-                                                        </p>
-                                                    )}
-                                                </div>
-
-                                                <div className="ml-auto flex shrink-0 items-center gap-3 sm:ml-0 sm:gap-4">
+                                                <div className="ml-13 flex min-w-0 shrink-0 items-center justify-end gap-3 border-t border-gray-100 pt-2 sm:ml-0 sm:border-0 sm:pt-0 sm:gap-4">
                                                     <div className="text-xs text-gray-500">{timeAgo}</div>
                                                     {!n.read && (
                                                         <div className="h-2 w-2 rounded-full bg-[#056db3]" />

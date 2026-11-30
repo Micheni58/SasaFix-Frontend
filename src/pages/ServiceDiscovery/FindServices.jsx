@@ -1,7 +1,7 @@
 // src/pages/ServiceDiscovery/FindServices.jsx
 
 import { useState, useEffect, useRef } from "react";
-import { Search, Sparkles, ArrowRight, Map as MapIcon, SlidersHorizontal } from "lucide-react";
+import { Search, ClipboardPlus, ArrowRight, Map as MapIcon, SlidersHorizontal } from "lucide-react";
 import { useSearchParams, Link } from "react-router-dom";
 
 import FilterSidebar from "../../components/filters/FilterSidebar";
@@ -12,12 +12,11 @@ import { useProviderSearch } from "../../hooks/userProviderSearch";
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 
-// Mobile: 3 cards per row. From sm up: original auto-fill grid (min 280px each).
+// Keep provider cards readable on narrow screens, then use an auto-fill grid at larger widths.
 const CARD_GRID =
-  "grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] sm:gap-4";
+  "grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] sm:gap-4";
 
-// Shrinks each card on mobile only. Raise 0.62 for bigger cards, lower it for smaller.
-const CARD_CELL = "min-w-0 max-sm:[zoom:0.62]";
+const CARD_CELL = "min-w-0";
 
 const ProviderCardSkeleton = () => (
   <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm" aria-hidden="true">
@@ -147,7 +146,7 @@ const FindServices = () => {
                 className="group flex shrink-0 items-center gap-3 rounded-xl bg-linear-to-r from-[#056db3] to-[#0a8fe8] px-4 py-2.5 text-white shadow-sm transition hover:shadow-md"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/20">
-                  <Sparkles className="h-4 w-4 text-yellow-300" aria-hidden="true" />
+                  <ClipboardPlus className="h-4 w-4 text-yellow-300" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold leading-tight">

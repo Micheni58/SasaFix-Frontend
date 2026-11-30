@@ -42,7 +42,6 @@ import SignUpForm from "../components/SignUpForm"; // existing file
 import ReportAndAnalytics from "../pages/Admin/ReportsAndAnalytics";
 import BookingsAndPayments from "../pages/Admin/BookingsAndPayments";
 import BookingsAndPaymentsDetails from "../pages/Admin/BookingsAndPaymentDetails";
-import PayoutDetails from "../pages/Admin/PayoutDetails";
 import Users from "../pages/Admin/Users";
 import Reviews from "../pages/ServiceProvider/Reviews";
 import CancelledJobDetails from "../pages/ServiceProvider/Jobs/CancelledJobDetails";
@@ -172,12 +171,16 @@ export default function AppRouter() {
             element={protectedRoute("admin", <BookingsAndPayments />)}
           />
           <Route
+            path="/admin/transactions"
+            element={protectedRoute("admin", <AdminTransactions />)}
+          />
+          <Route
             path="/admin/bookings-payments/:bookingId"
             element={protectedRoute("admin", <BookingsAndPaymentsDetails />)}
           />
           <Route
             path="/admin/payouts/:payoutId"
-            element={protectedRoute("admin", <PayoutDetails />)}
+            element={protectedRoute("admin", <Navigate to="/admin/transactions" replace />)}
           />
           <Route
             path="/admin/users"

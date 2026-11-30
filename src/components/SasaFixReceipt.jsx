@@ -512,7 +512,7 @@ export function SasaFixReceipt({ booking, role = "client" }) {
 
               <View style={styles.totalRow}>
                 <Text style={styles.totalLabel}>
-                  {isProvider ? "Net Payout" : "Total Paid"}
+                  {isProvider ? "Provider Earnings" : "Total Paid"}
                 </Text>
                 <Text style={styles.totalValue}>
                   KES{" "}

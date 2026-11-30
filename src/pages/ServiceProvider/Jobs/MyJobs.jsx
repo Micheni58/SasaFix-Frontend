@@ -77,7 +77,7 @@ const emptyStateConfigs = {
     "Rescheduled": {
         icon: Clock,
         title: "No Pending Reschedules",
-        description: "You don't have any pending reschedule requests. Reschedules that need your action or are waiting for client approval will appear here.",
+        description: "Reschedules that need your response or are waiting for the client to confirm a new time will appear here.",
         color: "bg-purple-50",
         iconColor: "text-purple-500",
     },
@@ -281,10 +281,10 @@ function getStatusSubtext(job) {
     const hasRescheduleHistory = !!(job.raw?.original_scheduled_date || job.originalDate);
 
     if (rawStatus === "reschedule_requested") {
-        return "Waiting for your approval";
+        return "Waiting for your response to the reschedule";
     }
     if (rawStatus === "reschedule_proposed") {
-        return "Waiting for client approval";
+        return "Waiting for the client to confirm the new time";
     }
     if (hasRescheduleHistory && status === "Accepted") {
         if (initiator === "provider") {
@@ -331,7 +331,7 @@ function JobsSkeleton() {
             <Sidebar role="provider" />
             <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
                 <Navbar />
-                <main className="min-w-0 pt-20 px-6 pb-6">
+                <main className="min-w-0 pt-20 px-3 pb-6 sm:px-6">
                     <div className="mx-auto w-full min-w-0 max-w-5xl">
                     <section className="mb-6 flex items-center justify-between flex-wrap gap-4">
                         <div className="space-y-2">
@@ -652,7 +652,7 @@ function MyJobs() {
                     <div className="mx-auto w-full min-w-0 max-w-5xl">
                     <section className="mb-6 flex items-center justify-between flex-wrap gap-4">
                         <div>
-                            <h1 className="text-3xl font-semibold text-gray-800">My Jobs</h1>
+                            <h1 className="text-2xl font-semibold text-gray-800 sm:text-3xl">My Jobs</h1>
                             <p className="mt-1 text-sm text-gray-600">
                                 Manage your service requests and bookings
                             </p>
@@ -715,7 +715,7 @@ function MyJobs() {
                     )}
 
                     <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                        <div className="overflow-x-auto">
+                        <div>
                             {filteredJobs.length === 0 ? (
                                 <EmptyState
                                     icon={getEmptyState(activeTab).icon}
@@ -725,6 +725,8 @@ function MyJobs() {
                                     iconColor={getEmptyState(activeTab).iconColor}
                                 />
                             ) : (
+                                <>
+                                <div className="hidden overflow-x-auto sm:block">
                                 <table className="w-full table-auto min-w-200">
                                     <thead className="border-b border-gray-200 bg-gray-50">
                                         <tr>
@@ -1003,6 +1005,73 @@ function MyJobs() {
                                         })}
                                     </tbody>
                                 </table>
+                                </div>
+
+                                <div className="divide-y divide-gray-100 sm:hidden">
+                                    {filteredJobs.map((job) => {
+                                        const clientName = getClientName(job);
+                                        const clientInitials = getClientInitials(job);
+                                        const statusSubtext = getStatusSubtext(job);
+                                        const isNewRequest = job.status === "Pending" || job.status === "New Requests";
+                                        const isRescheduleResponse = job.status === "Reschedule Requested";
+                                        const isAcceptedReschedule = job.status === "Accepted" && !!(job.raw?.original_scheduled_date || job.originalDate);
+
+                                        return (
+                                            <article key={`mobile-${job.id}`} className="dark-dashboard-hover space-y-3 p-4 hover:bg-gray-50">
+                                                <div className="flex min-w-0 items-center gap-3">
+                                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#056db3] text-sm font-semibold text-white">
+                                                        {job.raw?.client_profile_photo_url ? (
+                                                            <img src={job.raw.client_profile_photo_url} alt={clientName} className="h-full w-full object-cover" />
+                                                        ) : clientInitials}
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="wrap-break-word font-semibold text-gray-800">{job.service || "Service unavailable"}</p>
+                                                        <p className="wrap-break-word text-sm text-gray-500">{clientName}</p>
+                                                    </div>
+                                                </div>
+
+                                                {job.details && <p className="wrap-break-word text-sm text-gray-600">{job.details}</p>}
+
+                                                <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                                                    <span className="text-gray-500">Date &amp; time</span>
+                                                    <span className="wrap-break-word text-right text-gray-700">{formatJobDate(job.date)}{job.time ? ` · ${job.time}` : ""}</span>
+                                                    <span className="text-gray-500">Location</span>
+                                                    <span className="wrap-break-word text-right text-gray-700">{job.location || "Not specified"}</span>
+                                                    <span className="text-gray-500">Status</span>
+                                                    <span className="justify-self-end">
+                                                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[job.status] || "bg-gray-100 text-gray-700"}`}>
+                                                            {job.status || "Pending"}
+                                                        </span>
+                                                    </span>
+                                                    <span className="text-gray-500">Earnings</span>
+                                                    <span className="wrap-break-word text-right font-mono font-semibold text-gray-800">{job.amount || "KES 0"}</span>
+                                                </div>
+
+                                                {statusSubtext && <p className="wrap-break-word text-xs font-medium text-purple-600">{statusSubtext}</p>}
+                                                {isAcceptedReschedule && <p className="text-xs font-medium text-green-700">Reschedule confirmed — ready to start work</p>}
+
+                                                <div className="flex flex-wrap gap-2 pt-1">
+                                                    <Link
+                                                        to={getJobDetailsPath(job)}
+                                                        className={`flex-1 rounded-lg px-3 py-2 text-center text-sm font-semibold ${isNewRequest || isRescheduleResponse ? "bg-amber-100 text-amber-800" : "bg-blue-50 text-[#056db3]"}`}
+                                                    >
+                                                        {isNewRequest || isRescheduleResponse ? "Respond" : isAcceptedReschedule ? "Start Work" : "View details"}
+                                                    </Link>
+                                                    {isNewRequest && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => { setSelectedJob(job); setModalType("accept"); }}
+                                                            className="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white"
+                                                        >
+                                                            Accept
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </article>
+                                        );
+                                    })}
+                                </div>
+                                </>
                             )}
                         </div>
                     </section>

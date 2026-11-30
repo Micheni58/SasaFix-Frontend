@@ -27,7 +27,7 @@ const ProviderCard = ({ provider }) => {
 
   return (
     <article
-      className={`flex h-80 min-w-0 flex-col rounded-lg border bg-white transition-shadow hover:shadow-md ${
+      className={`flex min-h-80 min-w-0 flex-col rounded-lg border bg-white transition-shadow hover:shadow-md ${
         provider.is_premium ? "border-yellow-400" : "border-gray-200"
       }`}
     >
@@ -80,10 +80,10 @@ const ProviderCard = ({ provider }) => {
           <span className="truncate">{location}</span>
         </div>
 
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-gray-100 pt-4">
+        <div className="mt-auto flex min-w-0 flex-col items-stretch gap-3 border-t border-gray-100 pt-4">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase text-gray-500">KES / hr</p>
-            <p className="truncate text-base font-bold leading-tight text-gray-900">
+            <p className="break-words text-base font-bold leading-tight text-gray-900">
               {provider.hourly_rate
                 ? Number(provider.hourly_rate).toLocaleString()
                 : "Not set"}
@@ -92,7 +92,7 @@ const ProviderCard = ({ provider }) => {
           <button
             type="button"
             onClick={() => navigate(`/providers/${providerId}`)}
-            className="shrink-0 rounded-md bg-[#056db3] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#045b96] focus:outline-none focus:ring-2 focus:ring-[#056db3] focus:ring-offset-2"
+            className="w-full shrink-0 rounded-md bg-[#056db3] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#045b96] focus:outline-none focus:ring-2 focus:ring-[#056db3] focus:ring-offset-2"
           >
             View profile
           </button>

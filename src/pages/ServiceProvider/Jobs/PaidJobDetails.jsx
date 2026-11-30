@@ -13,7 +13,7 @@ import {
   Phone,
   Star,
   User,
-  Wallet,
+  CreditCard,
 } from "lucide-react";
 import bookingService from "../../../api/bookingService";
 import ratingService from "../../../api/ratingService";
@@ -324,8 +324,8 @@ export default function PaidJobDetails() {
           </span>
         </div>
         <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm leading-relaxed text-emerald-700 sm:p-4">
-          <Wallet className="h-5 w-5 shrink-0" />
-          Payment has been processed. Your payout is <strong>{booking.totalPaid}</strong> after the platform fee.
+          <CreditCard className="h-5 w-5 shrink-0" />
+          Payment has been processed. Your earnings after the platform fee are <strong>{booking.totalPaid}</strong>.
         </div>
       </section>
 
@@ -371,7 +371,6 @@ export default function PaidJobDetails() {
             isRejected={false}
             isCancelled={false}
             isCompleted={false}
-            isApproved
           />
         </div>
 
@@ -395,7 +394,7 @@ export default function PaidJobDetails() {
 
           {/* ── Payment Summary ── */}
           <div className="mt-6 pt-6 border-t border-gray-200">
-            <p className="text-sm font-semibold text-gray-800 mb-3">Payout Summary</p>
+            <p className="text-sm font-semibold text-gray-800 mb-3">Payment Breakdown</p>
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <span>Service Fee</span>
@@ -406,7 +405,7 @@ export default function PaidJobDetails() {
                 <span>- {booking.commission}</span>
               </li>
               <li className="flex flex-wrap justify-between gap-x-3 gap-y-1 border-t border-gray-200 pt-2 font-bold text-emerald-600">
-                <span>Net Payout</span>
+                <span>Provider Earnings</span>
                 <span>{booking.totalPaid}</span>
               </li>
             </ul>

@@ -1,4 +1,4 @@
-// src/pages/admin/BookingsAndPaymentsDetails.jsx - Fixed Timeline (Removed Approve/Reject)
+// src/pages/admin/BookingsAndPaymentsDetails.jsx - Booking details and timeline
 
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -18,7 +18,7 @@ import {
   Mail,
   Star,
   User,
-  Wallet,
+  DollarSign,
   Loader2,
   RefreshCw,
   AlertCircle,
@@ -30,7 +30,6 @@ import {
 import bookingService from "../../api/bookingService";
 import ratingService from "../../api/ratingService";
 import reviewService from "../../api/reviewService";
-import paymentsService from "../../api/paymentsService";
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 import { useToast } from "../../components/ui/ToastProvider";
@@ -44,7 +43,6 @@ const statusStyles = {
   "accepted": "bg-blue-100 text-blue-700",
   "in progress": "bg-amber-100 text-amber-700",
   "completed": "bg-green-100 text-green-700",
-  "approved": "bg-green-100 text-green-700",
   "rejected": "bg-red-100 text-red-700",
   "cancelled": "bg-red-100 text-red-700",
   "paid": "bg-emerald-100 text-emerald-700",
@@ -53,7 +51,6 @@ const statusStyles = {
   "Accepted": "bg-blue-100 text-blue-700",
   "In Progress": "bg-amber-100 text-amber-700",
   "Completed": "bg-green-100 text-green-700",
-  "Approved": "bg-green-100 text-green-700",
   "Rejected": "bg-red-100 text-red-700",
   "Cancelled": "bg-red-100 text-red-700",
   "New Requests": "bg-purple-100 text-purple-700",
@@ -67,7 +64,7 @@ const statusDisplayMap = {
   "inprogress": "In Progress",
   "in progress": "In Progress",
   "completed": "Completed",
-  "approved": "Approved",
+  "approved": "Completed",
   "rejected": "Rejected",
   "cancelled": "Cancelled",
   "paid": "Paid",
@@ -279,7 +276,6 @@ function BookingsAndPaymentsDetails() {
   const [notFound, setNotFound] = useState(false);
   const [adminNote, setAdminNote] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
-  const [escrowTransaction, setEscrowTransaction] = useState(null);
 
   // ── Fetch Booking Details ──
   const fetchBookingDetails = async (showRefresh = false) => {
@@ -341,7 +337,7 @@ function BookingsAndPaymentsDetails() {
       const commissionRate = 0.10;
       const amount = Number(data.amountRaw || data.amount || 0);
       const commission = amount * commissionRate;
-      const providerPayout = amount - commission;
+      const providerShare = amount - commission;
 
       // Get provider name from raw data
       const providerName = data.providerName || data.worker ||
@@ -356,13 +352,13 @@ function BookingsAndPaymentsDetails() {
         data.raw?.client?.full_name ||
         `Client #${data.clientId}`;
 
-      // ── FIXED: Build timeline based on status progression (no APPROVED) ──
+      // Build the booking timeline without a client work-approval step.
       const currentStatus = (data.status || "pending").toLowerCase();
 
       // Get the index of the current status in the progression
       const statusIndex = STATUS_ORDER.indexOf(currentStatus);
 
-      // Timeline tasks in order (removed "Client Approved")
+      // Timeline tasks follow the booking and payment flow.
       const timelineTasks = [
         { task: "Booking Created", key: "created" },
         { task: "Provider Accepted", key: "accepted" },
@@ -406,7 +402,7 @@ function BookingsAndPaymentsDetails() {
         providerCategory: data.raw?.service_provider?.service_type || data.raw?.service_provider?.category || "Service Provider",
         providerRating: providerRatings.averageScore || 0,
         providerReviews: providerRatings.totalRatings || 0,
-        providerPayout: providerPayout,
+        providerShare,
         mpesaRef: data.mpesaRef || data.mpesa_reference || data.raw?.mpesa_reference || "",
         verified: data.raw?.service_provider?.is_verified || false,
         clientInitials: getInitials(clientName),
@@ -421,20 +417,6 @@ function BookingsAndPaymentsDetails() {
       };
 
       setBooking(formattedBooking);
-
-      // Fetch escrow transaction
-      try {
-        const escrowData = await paymentsService.getBookingEscrowTransaction(bookingId);
-        if (escrowData && escrowData.length > 0) {
-          const escrow = escrowData.find(t =>
-            t.type === "payment" &&
-            (t.status === "COMPLETED" || t.status === "PENDING" || t.status === "RELEASED")
-          );
-          setEscrowTransaction(escrow);
-        }
-      } catch (e) {
-        console.warn("No escrow transaction found");
-      }
 
     } catch (err) {
       console.error("Error fetching booking details:", err);
@@ -461,36 +443,6 @@ function BookingsAndPaymentsDetails() {
   // ── Handle Retry ──
   const handleRetry = () => {
     fetchBookingDetails(true);
-  };
-
-  // ── Handle Release Escrow Funds ──
-  const handleReleaseFunds = async () => {
-    if (!escrowTransaction) {
-      toast.warning("No escrow transaction", "No escrow transaction was found for this booking.");
-      return;
-    }
-
-    const amount = escrowTransaction.net_amount || escrowTransaction.gross_amount || 0;
-    if (!window.confirm(`Are you sure you want to release KES ${amount.toLocaleString()} to the provider?`)) {
-      return;
-    }
-
-    setActionLoading(true);
-    try {
-      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-      const adminId = storedUser.id || 9;
-
-      await paymentsService.releaseEscrowFunds(escrowTransaction.id, adminId);
-      toast.success("Funds released", "Funds were released to the provider wallet.");
-
-      // Refresh data
-      await fetchBookingDetails(true);
-
-    } catch (err) {
-      toast.error("Failed to release funds", err.message);
-    } finally {
-      setActionLoading(false);
-    }
   };
 
   // ── Admin Actions ──
@@ -535,7 +487,7 @@ function BookingsAndPaymentsDetails() {
     return (
       <div className="admin-layout-shell flex min-h-screen bg-[#f8fafc]">
         <Sidebar role="admin" />
-        <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+        <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
           <Navbar />
           <main className="pt-20 px-6 pb-6 max-w-7xl mx-auto w-full">
             <LoadingSkeleton />
@@ -550,7 +502,7 @@ function BookingsAndPaymentsDetails() {
     return (
       <div className="admin-layout-shell flex min-h-screen bg-[#f8fafc]">
         <Sidebar role="admin" />
-        <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+        <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
           <Navbar />
           <main className="pt-20 px-6 pb-6 max-w-7xl mx-auto w-full">
             <button
@@ -575,7 +527,7 @@ function BookingsAndPaymentsDetails() {
   return (
     <div className="admin-layout-shell flex min-h-screen bg-[#f8fafc]">
       <Sidebar role="admin" />
-      <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+      <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
         <Navbar />
         <main className="pt-20 px-6 pb-6 max-w-7xl mx-auto w-full">
           {/* ── Header ── */}
@@ -629,7 +581,7 @@ function BookingsAndPaymentsDetails() {
               isLoading={loading}
             />
             <SummaryCard
-              icon={Wallet}
+              icon={DollarSign}
               iconBg="bg-[#dcfce7]"
               iconColor="text-[#16a34a]"
               label="Commission (10%)"
@@ -684,7 +636,7 @@ function BookingsAndPaymentsDetails() {
                 </div>
               </div>
 
-              {/* ── FIXED: Timeline Card (no Approve/Reject) ── */}
+              {/* ── Booking Timeline ── */}
               <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="mb-5 flex items-center gap-2">
                   <History className="h-5 w-5 text-[#056db3]" />
@@ -811,7 +763,7 @@ function BookingsAndPaymentsDetails() {
           {/* ── Payment Breakdown ── */}
           <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
             <div className="mb-5 flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-[#056db3]" />
+              <DollarSign className="h-5 w-5 text-[#056db3]" />
               <h2 className="text-lg font-bold text-gray-900">
                 Payment Breakdown
               </h2>
@@ -857,44 +809,18 @@ function BookingsAndPaymentsDetails() {
                   </tr>
                   <tr className="bg-green-50">
                     <td className="px-5 py-4 text-sm font-bold text-gray-800">
-                      Provider Payout
+                      Provider Share
                     </td>
                     <td className="px-5 py-4 text-sm font-bold text-green-600">
-                      {formatCurrency(booking.providerPayout)}
+                      {formatCurrency(booking.providerShare)}
                     </td>
                     <td className="px-5 py-4 text-sm text-gray-500">
-                      Amount released to provider
+                      Provider amount after platform commission
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-
-            {/* ── Escrow Status ── */}
-            {escrowTransaction && (
-              <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100">
-                    <Wallet className="h-4 w-4 text-blue-600" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-blue-800">Escrow Status</p>
-                    <p className="text-sm text-blue-700">
-                      {escrowTransaction.status === "COMPLETED"
-                        ? `✅ KES ${(escrowTransaction.net_amount || escrowTransaction.gross_amount)?.toLocaleString()} held in escrow. Awaiting admin release.`
-                        : escrowTransaction.status === "RELEASED"
-                        ? `✅ Funds released to provider`
-                        : escrowTransaction.status === "PENDING"
-                        ? `⏳ Payment pending...`
-                        : `📊 Status: ${escrowTransaction.status}`}
-                    </p>
-                    {escrowTransaction.mpesa_reference && (
-                      <p className="text-xs text-blue-600">M-Pesa Ref: {escrowTransaction.mpesa_reference}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* M-Pesa Reference */}
             {booking.mpesaRef ? (
@@ -961,27 +887,6 @@ function BookingsAndPaymentsDetails() {
                 Export PDF
               </button>
             </div>
-
-            {/* ── RELEASE FUNDS BUTTON ── */}
-            {booking?.status === "completed" && escrowTransaction?.status === "COMPLETED" && (
-              <button
-                onClick={handleReleaseFunds}
-                disabled={actionLoading}
-                className="mb-6 flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-green-700 disabled:opacity-50"
-              >
-                {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />}
-                Release Funds to Provider
-              </button>
-            )}
-
-            {/* ── RELEASE FUNDS INFO ── */}
-            {booking?.status === "completed" && escrowTransaction?.status === "COMPLETED" && (
-              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
-                <AlertCircle className="inline h-4 w-4 mr-1" />
-                This booking has been completed and payment is held in escrow.
-                Click the button above to release funds to the provider's wallet.
-              </div>
-            )}
 
             <div>
               <label htmlFor="admin-notes" className="mb-2 block text-sm font-medium text-gray-700">

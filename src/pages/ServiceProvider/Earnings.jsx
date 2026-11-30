@@ -1,4 +1,4 @@
-// src/pages/ProviderEarnings.jsx - Payout history with smooth transitions & transaction summary
+// src/pages/ProviderEarnings.jsx - Earnings history with smooth transitions & transaction summary
 
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
@@ -200,7 +200,6 @@ function TransactionSummary({ transactions, filter, periodLabel }) {
         toast.info("Preparing earnings CSV", "Your download will begin shortly.");
 
         try {
-            // Calculate totals
             let totalGross = 0;
             let totalCommission = 0;
             let totalNet = 0;
@@ -214,7 +213,6 @@ function TransactionSummary({ transactions, filter, periodLabel }) {
                 totalNet += Number(net);
             });
 
-            // Build summary data
             const summaryData = {
                 period: periodLabel || "Selected Period",
                 generatedAt: new Date().toLocaleString("en-KE", {
@@ -241,7 +239,6 @@ function TransactionSummary({ transactions, filter, periodLabel }) {
                 })),
             };
 
-            // Create CSV
             const headers = ["ID", "Description", "Date", "Status", "Gross (KES)", "Commission (KES)", "Net (KES)"];
             const rows = summaryData.transactions.map(t => [
                 t.id,
@@ -273,7 +270,6 @@ function TransactionSummary({ transactions, filter, periodLabel }) {
                 `© ${new Date().getFullYear()} Sasafix. All rights reserved.`,
             ].join("\n");
 
-            // Download CSV
             const blob = new Blob([csv], { type: "text/csv" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -382,13 +378,12 @@ function ProviderEarnings() {
     const [transactions, setTransactions] = useState([]);
     const [isFiltering, setIsFiltering] = useState(false);
 
-    // ── Get provider ID from localStorage ──
+    // ── IDs ──
     const storedUser = getStoredUser();
     const providerId = Number(
-        storedUser?.provider_id || 
-        storedUser?.service_provider_id || 
-        localStorage.getItem("providerId") ||
-        storedUser?.id
+        storedUser?.provider_id ||
+        storedUser?.service_provider_id ||
+        localStorage.getItem("providerId")
     );
 
     // ── Fetch transactions ──
@@ -408,7 +403,7 @@ function ProviderEarnings() {
         setError(null);
 
         try {
-            const txRes = await transactionService.getProviderTransactions(providerId);
+            const txRes = await transactionService.getProviderTransactionsByProviderId(providerId);
             const txList = Array.isArray(txRes)
                 ? txRes
                 : txRes?.transactions || txRes?.data?.transactions || [];
@@ -472,7 +467,7 @@ function ProviderEarnings() {
 
         const rawStatus = (tx.status || "PENDING").toUpperCase();
         const dateVal = tx.paid_at || tx.paidAt || tx.created_at || tx.createdAt || tx.date;
-        const description = tx.description || (isIncoming ? "Job payout" : "Payout correction");
+        const description = tx.description || (isIncoming ? "Job payment" : "Payment correction");
 
         return { absoluteAmount, isIncoming, rawStatus, dateVal, description, txType };
     };
@@ -513,10 +508,9 @@ function ProviderEarnings() {
         return (
             <div className="flex min-h-screen bg-[#f8fafc]">
                 <Sidebar role={sidebarRole} />
-                <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+                <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
                     <Navbar />
                     <main className="pt-20 px-4 sm:px-6 pb-10 space-y-6 max-w-7xl mx-auto">
-                        {/* Loading skeletons... */}
                         <div className="animate-pulse">
                             <div className="h-8 w-48 bg-gray-200 rounded mb-2" />
                             <div className="h-4 w-64 bg-gray-200 rounded" />
@@ -591,7 +585,7 @@ function ProviderEarnings() {
         return (
             <div className="flex min-h-screen bg-[#f8fafc]">
                 <Sidebar role={sidebarRole} />
-                <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+                <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
                     <Navbar />
                     <main className="pt-20 px-4 sm:px-6 pb-10 max-w-7xl mx-auto">
                         <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
@@ -616,7 +610,7 @@ function ProviderEarnings() {
     return (
         <div className="flex min-h-screen bg-[#f8fafc]">
             <Sidebar role={sidebarRole} />
-            <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+            <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
                 <Navbar />
                 <main className="pt-20 px-3 sm:px-6 pb-10 space-y-4 sm:space-y-6 max-w-7xl mx-auto">
 
@@ -624,7 +618,7 @@ function ProviderEarnings() {
                         <div>
                             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Earnings & Transactions</h1>
                             <p className="mt-1 text-xs sm:text-sm text-gray-500">
-                                Every job payout, paid straight to your M-Pesa the moment it's completed.
+                                A record of payments for your completed jobs.
                             </p>
                         </div>
                         <button
@@ -698,7 +692,7 @@ function ProviderEarnings() {
                         />
                     </div>
 
-                    {/* ── Recent Activity and How Payouts Work ── */}
+                    {/* ── Recent Activity and Payment Information ── */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                         <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 shadow-sm">
                             <div className="flex items-center justify-between mb-1">
@@ -708,7 +702,7 @@ function ProviderEarnings() {
                                 </span>
                             </div>
                             <p className="text-xs sm:text-sm text-gray-500 mb-4">
-                                Your latest payouts {hasTransactions ? `for ${periodLabel}` : ""}
+                                Your latest payments {hasTransactions ? `for ${periodLabel}` : ""}
                             </p>
 
                             {!hasTransactions ? (
@@ -719,7 +713,7 @@ function ProviderEarnings() {
                                         </div>
                                         <div>
                                             <p className="text-sm font-semibold text-gray-800">Complete your first job</p>
-                                            <p className="text-xs text-gray-500">Your payout will appear here as soon as the client pays</p>
+                                            <p className="text-xs text-gray-500">Your payment record will appear here once the client's payment is processed.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -746,8 +740,8 @@ function ProviderEarnings() {
                         </div>
 
                         <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 shadow-sm">
-                            <h2 className="text-base sm:text-lg font-bold text-gray-800 mb-1">How payouts work</h2>
-                            <p className="text-xs sm:text-sm text-gray-500 mb-4">No wallet, no manual withdrawals</p>
+                            <h2 className="text-base sm:text-lg font-bold text-gray-800 mb-1">How payments work</h2>
+                            <p className="text-xs sm:text-sm text-gray-500 mb-4">Payment follows job completion and client checkout</p>
 
                             <div className="space-y-3">
                                 <div className="flex items-start gap-3 p-3 rounded-lg bg-gray-50">
@@ -764,8 +758,8 @@ function ProviderEarnings() {
                                         <Smartphone className="h-4 w-4 text-white" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-semibold text-gray-800">Your share lands in M-Pesa</p>
-                                        <p className="text-xs text-gray-500">Sent instantly to your registered number, minus the platform fee</p>
+                                        <p className="text-sm font-semibold text-gray-800">Your earnings are recorded</p>
+                                        <p className="text-xs text-gray-500">The amount shown is after the platform fee is deducted.</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-3 p-3 rounded-lg bg-gray-50">
@@ -773,19 +767,19 @@ function ProviderEarnings() {
                                         <Receipt className="h-4 w-4 text-white" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-semibold text-gray-800">It's logged right here</p>
-                                        <p className="text-xs text-gray-500">Every payout shows up below with its M-Pesa reference</p>
+                                        <p className="text-sm font-semibold text-gray-800">Payment history stays here</p>
+                                        <p className="text-xs text-gray-500">Completed payment transactions appear below.</p>
                                     </div>
                                 </div>
                             </div>
 
                             <p className="mt-4 text-xs text-gray-400">
-                                Need to change your payout number? Update it in your profile settings.
+                                Need to update your M-Pesa payment number? Update it in your profile settings.
                             </p>
                         </div>
                     </div>
 
-                    {/* ── Payout History Table ── */}
+                    {/* ── Payment History Table ── */}
                     <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
                         <div className="px-4 sm:px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <h2 className="text-base sm:text-lg font-bold text-gray-800">Transaction History</h2>
@@ -799,7 +793,7 @@ function ProviderEarnings() {
                         {!hasTransactions ? (
                             <div className="p-8 text-center text-gray-500 text-sm">
                                 <History className="mx-auto h-12 w-12 text-gray-300 mb-3" />
-                                No completed payouts for this period. Complete a job to see it here.
+                                No completed payments for this period. Complete a job to see it here.
                             </div>
                         ) : (
                             <div className="overflow-x-auto w-full">

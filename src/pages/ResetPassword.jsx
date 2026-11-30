@@ -79,12 +79,12 @@ export default function ResetPassword() {
         .rp-input-wrap:focus-within { border-color: #056db3; box-shadow: 0 0 0 3px rgba(5,109,179,0.12); }
         .rp-input {
           flex: 1; border: none; outline: none; background: transparent;
-          font-family: 'Sora', sans-serif; font-size: 14px; color: #101828;
+          font-size: 14px; color: #101828;
         }
         .rp-eye { background: none; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; }
         .rp-btn {
           width: 100%; margin-top: 8px; height: 52px; font-size: 15px; font-weight: 700;
-          font-family: 'Sora', sans-serif; color: #fff; background: #056db3;
+          color: #fff; background: #056db3;
           border: none; border-radius: 10px; cursor: pointer; transition: background 0.2s, opacity 0.2s;
         }
         .rp-btn:hover:not(:disabled) { background: #045a94; }

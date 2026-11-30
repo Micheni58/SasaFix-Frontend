@@ -341,7 +341,6 @@ function PaidBookingDetails() {
                 isRejected={false}
                 isCancelled={false}
                 isCompleted={true}
-                isApproved={false}
               />
               <ReviewCard
                 bookingId={ui.id}

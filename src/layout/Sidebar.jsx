@@ -9,7 +9,6 @@ import {
   X,
   Search,
   MessageCircle,
-  Wallet,
   BarChart3,
   Users,
   Store,
@@ -125,7 +124,7 @@ function SidebarContent({ role = "client" }) {
     { name: "My Bookings", path: "/client/my-bookings", icon: <CalendarDays size={20} /> },
     { name: "My Quote Requests", path: "/client/quotes", icon: <FileText size={20} /> },
     { name: "Messages", path: "/client/messages", icon: <MessageCircle size={20} /> },
-    { name: "My Transactions", path: "/client/transactions", icon: <Wallet size={20} /> },
+    { name: "My Transactions", path: "/client/transactions", icon: <FileText size={20} /> },
     { name: "Notifications", path: "/client/notifications", icon: <Bell size={20} /> },
     { name: "Profile", path: "/client/profile", icon: <User size={20} /> },
   ];
@@ -138,7 +137,7 @@ function SidebarContent({ role = "client" }) {
     { name: "My Reviews", path: "/provider/my-reviews", icon: <Star size={20} /> },
     { name: "Notifications", path: "/provider/notifications", icon: <Bell size={20} /> },
     { name: "Messages", path: "/provider/messages", icon: <MessageCircle size={20} /> },
-    { name: "My Earnings", path: "/provider/earnings", icon: <Wallet size={20} /> },
+    { name: "My Earnings", path: "/provider/earnings", icon: <BarChart3 size={20} /> },
     { name: "Subscriptions", path: "/provider/subscription", icon: <ShieldCheck size={20} /> },
     { name: "Profile", path: "/provider/profile", icon: <User size={20} /> },
   ];
@@ -154,7 +153,7 @@ function SidebarContent({ role = "client" }) {
 
   const managementLinks = [
     { name: "Bookings & Payments", path: "/admin/bookings-payments", icon: <CalendarDays size={17} /> },
-    { name: "Transactions", path: "/admin/transactions", icon: <Wallet size={17} /> },
+    { name: "Transactions", path: "/admin/transactions", icon: <FileText size={17} /> },
     { name: "Premium Subscriptions", path: "/admin/subscriptions", icon: <CreditCard size={17} /> },
     { name: "Reports & Disputes", path: "/admin/reports-disputes", icon: <Flag size={17} /> },
     { name: "Service Categories", path: "/admin/categories", icon: <Tag size={17} /> },

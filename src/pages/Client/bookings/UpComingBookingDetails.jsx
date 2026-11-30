@@ -11,6 +11,7 @@ import { PaymentDetailsCard } from "../../../components/cards/PaymentDetailsCard
 import { Timeline } from "../../../components/cards/Timeline";
 import { BookingInfoCard } from "../../../components/cards/BookingInfoCard";
 import { useToast } from "../../../components/ui/ToastProvider";
+import ConfirmationModal from "../../../components/ui/ConfirmationModal";
 
 // ─────────────────────────────────────────────
 // DATE / TIME FORMATTERS
@@ -236,7 +237,7 @@ function RescheduleModal({ job, onConfirm, onCancel, loading, error }) {
             <Clock className="h-4 w-4 text-purple-500 shrink-0 mt-0.5" />
             <div>
               <p className="font-medium">What happens next?</p>
-              <p className="text-xs mt-1">The provider will be notified and must approve the new time. The booking will remain at the current time until approved.</p>
+              <p className="text-xs mt-1">The provider will be notified and can confirm the new time. The booking stays at its current time until then.</p>
             </div>
           </div>
 
@@ -276,6 +277,7 @@ function UpcomingBookingDetails() {
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
   const [rescheduleError, setRescheduleError] = useState(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showDeclineRescheduleConfirmation, setShowDeclineRescheduleConfirmation] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -348,6 +350,21 @@ function UpcomingBookingDetails() {
       toast.error("Failed to cancel booking");
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const handleDeclineReschedule = async () => {
+    setActionLoading(true);
+    try {
+      await bookingService.declineReschedule(booking.id);
+      toast.info("Reschedule declined", "The booking remains at the original time.");
+      const updated = await bookingService.getBooking(Number(bookingId));
+      setBooking(updated);
+    } catch {
+      toast.error("Failed to decline reschedule");
+    } finally {
+      setActionLoading(false);
+      setShowDeclineRescheduleConfirmation(false);
     }
   };
 
@@ -531,18 +548,7 @@ function UpcomingBookingDetails() {
                           Accept New Time
                         </button>
                         <button
-                          onClick={async () => {
-                            if (window.confirm("Decline this reschedule? The booking will remain at the original time.")) {
-                              try {
-                                await bookingService.declineReschedule(booking.id);
-                                toast.info("Reschedule declined", "The booking remains at the original time.");
-                                const updated = await bookingService.getBooking(Number(bookingId));
-                                setBooking(updated);
-                              } catch (err) {
-                                toast.error("Failed to decline reschedule");
-                              }
-                            }
-                          }}
+                          onClick={() => setShowDeclineRescheduleConfirmation(true)}
                           disabled={actionLoading}
                           className="w-full flex items-center justify-center gap-2 border-2 border-red-300 text-red-500 py-3 px-2 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-50"
                         >
@@ -679,6 +685,16 @@ function UpcomingBookingDetails() {
               </div>
             </div>
           )}
+          <ConfirmationModal
+            isOpen={showDeclineRescheduleConfirmation}
+            onClose={() => setShowDeclineRescheduleConfirmation(false)}
+            onConfirm={handleDeclineReschedule}
+            title="Decline this reschedule?"
+            message="The booking will remain at its original time."
+            confirmLabel="Decline reschedule"
+            isDestructive
+            isLoading={actionLoading}
+          />
         </main>
       </div>
     </div>

@@ -507,7 +507,7 @@ const SubmitQuote = () => {
             <div className="lg:col-span-2">
               <form
                 onSubmit={handleSubmit}
-                className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm sticky top-24"
+                className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm lg:sticky lg:top-24"
               >
                 <h2 className="text-lg font-bold text-gray-900 mb-5">Send a Quote</h2>
 

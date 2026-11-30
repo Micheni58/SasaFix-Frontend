@@ -20,7 +20,7 @@ import {
   Inbox,
 } from "lucide-react";
 import bookingService from "../../api/bookingService";
-import { getProviderTransactions } from "../../api/transactionService";
+import { getProviderTransactionsByProviderId } from "../../api/transactionService";
 import ratingService from "../../api/ratingService";
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
@@ -34,7 +34,6 @@ const STATUS_STYLES = {
   "Upcoming": "bg-sky-100 text-sky-800",
   "In Progress": "bg-indigo-100 text-indigo-800",
   "Completed": "bg-green-100 text-green-800",
-  "Approved": "bg-green-100 text-green-800",
   "Rejected": "bg-red-100 text-red-800",
   "Cancelled": "bg-red-100 text-red-800",
   "Paid": "bg-emerald-100 text-emerald-800",
@@ -176,7 +175,7 @@ function getBookingRoute(booking) {
     "Accepted": `/provider/my-jobs/accepted/${booking.id}`,
     "In Progress": `/provider/my-jobs/in-progress/${booking.id}`,
     "Completed": `/provider/my-jobs/completed/${booking.id}`,
-    "Approved": `/provider/my-jobs/approved/${booking.id}`,
+    "Approved": `/provider/my-jobs/completed/${booking.id}`,
     "Rejected": `/provider/my-jobs/rejected/${booking.id}`,
     "Cancelled": `/provider/my-jobs/cancelled/${booking.id}`,
     "Paid": `/provider/my-jobs/paid/${booking.id}`,
@@ -210,10 +209,10 @@ function getStatusSubtext(booking) {
     .toLowerCase();
   
   if (status === "Reschedule Requested") {
-    return initiator === "client" ? "⏳ Awaiting your approval" : "⏳ Client requested reschedule";
+    return initiator === "client" ? "⏳ Awaiting your reschedule response" : "⏳ Client requested reschedule";
   }
   if (status === "Reschedule Proposed") {
-    return initiator === "provider" ? "⏳ Awaiting client approval" : "⏳ Provider proposed reschedule";
+    return initiator === "provider" ? "⏳ Awaiting client response to reschedule" : "⏳ Provider proposed reschedule";
   }
   if (status === "Reschedule Confirmed") {
     return "✅ Reschedule confirmed";
@@ -242,8 +241,8 @@ function ClientAvatar({ name, booking, size = 44 }) {
 function StatCardSkeleton() {
   return (
     <div className="min-h-28 rounded-xl border border-gray-200 bg-white p-4">
-      <div className="flex h-full items-center justify-between gap-4">
-        <div className="flex-1 space-y-2">
+      <div className="flex h-full items-center gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
           <div className="h-3 w-20 animate-pulse rounded bg-gray-200" />
           <div className="h-6 w-24 animate-pulse rounded bg-gray-200" />
         </div>
@@ -255,20 +254,18 @@ function StatCardSkeleton() {
 
 function StatCard({ label, value, icon: _Icon, iconBg, isLoading, subText }) {
   return (
-    <div className="min-h-28 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex h-full items-center justify-between gap-4">
-        <div className="min-w-0">
+    <div className="min-h-28 min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+      <div className="flex h-full items-center gap-3">
+        <div className="min-w-0 flex-1">
           <h2 className="text-sm font-medium text-gray-600">{label}</h2>
           {isLoading ? (
             <div className="mt-2 h-6 w-20 animate-pulse rounded bg-gray-200" />
           ) : (
-            <>
-              <p className="mt-2 font-mono text-xl font-bold text-gray-800">{value}</p>
-              {subText && <p className="text-xs text-gray-400">{subText}</p>}
-            </>
+            <p className="mt-2 truncate font-mono text-base font-bold text-gray-800 sm:text-xl" title={String(value)}>{value}</p>
           )}
+          {subText && <p className="mt-1 truncate text-xs text-gray-400">{subText}</p>}
         </div>
-        <div className={`shrink-0 rounded-lg p-2 ${iconBg}`}>
+        <div className={`flex shrink-0 items-center justify-center rounded-lg p-2 ${iconBg}`}>
           <_Icon className="h-6 w-6" />
         </div>
       </div>
@@ -532,7 +529,7 @@ function ProviderDashboard() {
 
     const fetchMonthEarnings = async () => {
       try {
-        const txRes = await getProviderTransactions(providerId);
+        const txRes = await getProviderTransactionsByProviderId(providerId);
         const txList = Array.isArray(txRes)
           ? txRes
           : txRes?.transactions || txRes?.data?.transactions || [];
@@ -639,7 +636,7 @@ function ProviderDashboard() {
   const activeCount = activeJobs.length;
 
   const completedCount = bookings.filter(
-    (b) => b.status === "Completed" || b.status === "Approved"
+    (b) => b.status === "Completed"
   ).length;
   const totalBookings = bookings.length;
   const completionRate = totalBookings > 0 ? Math.round((completedCount / totalBookings) * 100) : 0;
@@ -690,15 +687,15 @@ function ProviderDashboard() {
   return (
     <div className="flex min-h-screen bg-[#f8fafc]">
       <Sidebar role="provider" />
-      <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+      <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
         <Navbar />
-        <main className="px-6 pb-6 pt-20">
+        <main className="min-w-0 px-3 pb-6 pt-20 sm:px-6">
           {/* ── Header ── */}
           <section className="mb-8">
             <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-3xl font-bold text-gray-800">
+                  <h1 className="text-2xl font-bold text-gray-800 sm:text-3xl">
                     {getGreeting()}, {displayName.split(" ")[0]}
                   </h1>
                   <span
@@ -714,7 +711,7 @@ function ProviderDashboard() {
                 </div>
                 <div className="mt-2 flex items-center">
                   <MapPin className="mr-2 h-5 w-5 text-[#056db3]" />
-                  <h2 className="text-lg text-gray-600">
+                    <h2 className="wrap-break-word text-base text-gray-600 sm:text-lg">
                     {providerSpecialty} • {providerLocation}
                   </h2>
                 </div>
@@ -726,15 +723,15 @@ function ProviderDashboard() {
             </div>
 
             {/* Quick actions */}
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {quickActions.map((action) => (
                 <Link
                   key={action.label}
                   to={action.to}
-                  className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-[#056db3] hover:text-[#056db3]"
+                  className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm font-medium text-gray-600 transition-colors hover:border-[#056db3] hover:text-[#056db3] sm:flex-row sm:items-center sm:px-4 sm:py-2"
                 >
-                  <action.icon className="h-4 w-4" />
-                  {action.label}
+                  <action.icon className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 wrap-break-word leading-tight">{action.label}</span>
                 </Link>
               ))}
             </div>
@@ -746,7 +743,7 @@ function ProviderDashboard() {
           </section>
 
           {/* ── Stat cards ── */}
-          <section className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <section className="mb-8 grid grid-cols-1 gap-4 min-[375px]:grid-cols-2 lg:grid-cols-4">
             {loading || earningsLoading
               ? Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
               : statCards.map((card) => (
@@ -817,9 +814,9 @@ function ProviderDashboard() {
               </div>
               {activeJob ? (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-4">
+                  <div className="flex min-w-0 flex-col items-stretch gap-4 sm:flex-row sm:items-center">
                     <ClientAvatar name={activeJob.client || activeJob.clientName || `Client #${activeJob.clientId}`} booking={activeJob} size={48} />
-                    <div className="flex-1 min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="font-semibold text-gray-800 truncate">{activeJob.service}</p>
                       <p className="text-sm text-gray-500 truncate">{activeJob.client || activeJob.clientName || "Client"}</p>
                       <div className="flex items-center gap-2 mt-1">
@@ -829,7 +826,7 @@ function ProviderDashboard() {
                       {activeJob.status === "Reschedule Proposed" && (
                         <div className="flex items-center gap-1 mt-1">
                           <Clock className="h-3 w-3 text-purple-500" />
-                          <span className="text-xs text-purple-600 font-medium">⏳ Awaiting client approval</span>
+                          <span className="text-xs text-purple-600 font-medium">⏳ Awaiting client response to reschedule</span>
                         </div>
                       )}
                       {activeJob.status === "Reschedule Requested" && (
@@ -839,7 +836,7 @@ function ProviderDashboard() {
                         </div>
                       )}
                     </div>
-                    <Link to={getBookingRoute(activeJob)} className="flex items-center gap-1 rounded-lg bg-[#056db3] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#045a94] transition-colors">
+                    <Link to={getBookingRoute(activeJob)} className="flex shrink-0 items-center justify-center gap-1 rounded-lg bg-[#056db3] px-3 py-2 text-xs font-semibold text-white hover:bg-[#045a94] transition-colors sm:py-1.5">
                       <Eye className="h-3.5 w-3.5" />
                       View
                     </Link>
@@ -918,12 +915,13 @@ function ProviderDashboard() {
                       const isReschedulePending = job.status === "Reschedule Requested" || job.status === "Reschedule Proposed";
                       
                       return (
-                        <li key={job.id} className="dark-dashboard-hover flex flex-col gap-3 px-6 py-4 transition-colors hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between">
+                        <li key={job.id} className="dark-dashboard-hover flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-gray-50 sm:px-6 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex min-w-0 items-center gap-3">
                             <ClientAvatar name={job.client || job.clientName || `Client #${job.clientId}`} booking={job} size={44} />
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-gray-800">{job.service || "Service unavailable"}</p>
-                              <p className="truncate text-sm text-gray-500">{job.client || job.clientName || "Client"}</p>
+                              <p className="wrap-break-word font-semibold text-gray-800">{job.service || "Service unavailable"}</p>
+                              <p className="wrap-break-word text-sm text-gray-500">{job.client || job.clientName || "Client"}</p>
+                              <p className="mt-0.5 text-xs text-gray-500">{formatDateToWords(job.date)}{job.time ? ` · ${job.time}` : ""}</p>
                               {isReschedulePending && (
                                 <span className="inline-block mt-0.5 text-xs font-semibold text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">
                                   Reschedule Pending
@@ -934,14 +932,17 @@ function ProviderDashboard() {
                               )}
                             </div>
                           </div>
-                          <div className="flex items-center justify-between gap-4 sm:justify-end">
+                          <div className="grid grid-cols-2 items-center gap-x-3 gap-y-2 text-sm sm:flex sm:justify-end">
+                            <span className="text-gray-500 sm:hidden">Status</span>
                             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLES[displayStatus] || "bg-gray-100 text-gray-700"}`}>
                               {displayStatus}
                             </span>
-                            <span className="font-mono text-sm font-semibold text-gray-800">
+                            <span className="text-gray-500 sm:hidden">Amount</span>
+                            <span className="min-w-0 wrap-break-word text-right font-mono text-sm font-semibold text-gray-800 sm:text-left">
                               {job.amount || formatAmount(job.amountRaw)}
                             </span>
-                            <Link to={getBookingRoute(job)} className={`text-sm font-medium hover:underline ${isNewRequest ? "text-amber-600" : "text-[#056db3]"}`}>
+                            <span className="sm:hidden" />
+                            <Link to={getBookingRoute(job)} className={`justify-self-end text-sm font-medium hover:underline sm:justify-self-auto ${isNewRequest ? "text-amber-600" : "text-[#056db3]"}`}>
                               {isNewRequest ? "Respond" : "View"}
                             </Link>
                           </div>

@@ -404,7 +404,7 @@ function InProgressJobDetails() {
             { task: 'Job Accepted', completed: true },
             { task: 'Work Started', completed: true },
             { task: 'Work Completed', completed: false },
-            { task: 'Payment Released', completed: false }
+            { task: 'Payment Processed', completed: false }
           ],
           raw: b
         };
@@ -651,7 +651,7 @@ function InProgressJobDetails() {
 
                 <div className="mt-4 rounded-lg bg-blue-50 border border-blue-200 p-3">
                   <p className="text-sm text-blue-700">
-                    💡 You'll receive your earnings after the job is completed and approved by the client.
+                    💡 Once you complete the job, the client can pay. Your earnings are calculated after the platform fee.
                   </p>
                 </div>
               </section>

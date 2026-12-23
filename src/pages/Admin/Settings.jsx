@@ -277,7 +277,6 @@ const MyProfile = ({ user, onSaved }) => {
           className={inputCls}
           type="tel"
           value={form.phone_number}
-          placeholder="+254 700 000 000"
           onChange={(e) =>
             setForm((p) => ({ ...p, phone_number: e.target.value }))
           }
@@ -713,7 +712,7 @@ function Settings() {
   return (
     <div className="admin-layout-shell flex min-h-screen bg-[#f8fafc]">
       <Sidebar role="admin" />
-      <div className="min-w-0 flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300">
+      <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
         <Navbar />
         <main className="pt-20 px-6 pb-6">
           <div className="mb-6">

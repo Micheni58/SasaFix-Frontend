@@ -247,10 +247,10 @@ export default function Home() {
             
             <div className="mt-12 grid gap-8 md:grid-cols-3">
               {[
-                { icon: Search, title: "Search", desc: "Find a service near you", img: "Mockup of Search page" },
-                { icon: Calendar, title: "Book", desc: "Schedule at your convenience", img: "Mockup of Booking modal" },
-                { icon: ShieldCheck, title: "Pay", desc: "Secure M-Pesa payment", img: "Mockup of STK Push" }
-              ].map(({ icon: Icon, title, desc, img }, index) => (
+                { icon: Search, title: "Search", desc: "Find a service near you", src: "/findservices.jpeg", alt: "SasaFix service discovery screenshot" },
+                { icon: Calendar, title: "Book", desc: "Schedule at your convenience", src: "/bookings.jpeg", alt: "SasaFix bookings screenshot" },
+                { icon: ShieldCheck, title: "Pay", desc: "Secure M-Pesa payment", src: "/prompt.jpeg", alt: "SasaFix M-Pesa payment screenshot" }
+              ].map(({ icon: Icon, title, desc, src, alt }, index) => (
                 <div key={title} className="relative text-center">
                   <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50 text-xl font-extrabold text-[#034d80]">
                     <Icon className="h-7 w-7" />
@@ -259,10 +259,14 @@ export default function Home() {
                   <p className="mt-5 text-xs font-extrabold text-[#2e96d4]">STEP 0{index + 1}</p>
                   <h3 className="mt-2 text-xl font-bold">{title}</h3>
                   <p className="mt-2 text-slate-500">{desc}</p>
-                  
-                  {/* Placeholder for UI Screenshot */}
-                  <div className="mt-6 aspect-9/16 w-full max-w-50 mx-auto rounded-3xl border-4 border-slate-800 bg-slate-100 flex items-center justify-center text-xs text-slate-400 p-4 text-center">
-                    {img} <br/> (Add screenshot here)
+
+                  <div className="mx-auto mt-6 aspect-9/16 w-full max-w-50 overflow-hidden rounded-3xl border-4 border-slate-800 bg-slate-100 shadow-xl shadow-slate-950/10">
+                    <img
+                      src={src}
+                      alt={alt}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
                   </div>
                 </div>
               ))}

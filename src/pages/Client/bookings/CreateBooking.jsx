@@ -558,7 +558,7 @@ function CreateBooking() {
     return (
       <div className="flex min-h-screen bg-[#f8fafc]">
         <Sidebar role="client" />
-        <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+        <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
           <Navbar />
           <main className="pt-20 px-4 sm:px-6 pb-6">
             <div className="max-w-7xl mx-auto">
@@ -587,7 +587,7 @@ function CreateBooking() {
     return (
       <div className="flex min-h-screen bg-[#f8fafc]">
         <Sidebar role="client" />
-        <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+        <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
           <Navbar />
           <main className="pt-20 px-4 sm:px-6 pb-6">
             <div className="max-w-4xl mx-auto">
@@ -615,7 +615,7 @@ function CreateBooking() {
   return (
     <div className="flex min-h-screen bg-[#f8fafc]">
       <Sidebar role="client" />
-      <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+      <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
         <Navbar />
         <main className="pt-20 px-4 sm:px-6 pb-6">
           <div className="max-w-7xl mx-auto">
@@ -760,6 +760,7 @@ function CreateBooking() {
 
                         <div className="rounded-xl border border-gray-200 p-4 bg-gray-50/50">
                           <DayPicker
+                            className="booking-calendar"
                             mode="single"
                             selected={selectedDate}
                             onSelect={handleDateSelect}

@@ -1,6 +1,49 @@
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+/* Keep the booking date grid within its card on narrow phone screens. */
+.booking-calendar {
+	width: 100%;
+	max-width: 100%;
+}
+
+.booking-calendar .rdp-months,
+.booking-calendar .rdp-month {
+	width: 100%;
+}
+
+.booking-calendar .rdp-table {
+	width: 100%;
+	table-layout: fixed;
+}
+
+.booking-calendar .rdp-cell {
+	padding: 0;
+}
+
+.booking-calendar .rdp-day_button {
+	box-sizing: border-box;
+	width: 2.25rem;
+	height: 2.25rem;
+	margin-inline: auto;
+	border-radius: 9999px;
+}
+
+.booking-calendar .rdp-selected .rdp-day_button {
+	border: 2px solid #056db3;
+}
+
+@media (max-width: 420px) {
+	.booking-calendar .rdp-day_button {
+		width: 2rem;
+		height: 2rem;
+	}
+
+	.booking-calendar .rdp-weekday {
+		font-size: 0.7rem;
+	}
+}
+
 html,
 body,
 #root {

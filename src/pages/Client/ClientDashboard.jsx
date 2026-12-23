@@ -209,7 +209,7 @@ function ProviderAvatar({ name, booking, size = 44 }) {
 function StatCardSkeleton() {
   return (
     <div className="min-h-28 rounded-xl border border-gray-200 bg-white p-4">
-      <div className="flex h-full items-center gap-3">
+      <div className="flex h-full items-start gap-3 sm:items-center">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="h-3 w-20 animate-pulse rounded bg-gray-200" />
           <div className="h-6 w-24 animate-pulse rounded bg-gray-200" />
@@ -223,9 +223,9 @@ function StatCardSkeleton() {
 function StatCard({ label, value, icon, iconClass, loading }) {
   return (
     <div className="min-h-28 min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex h-full items-center gap-3">
+      <div className="flex h-full items-start gap-3 sm:items-center">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-medium text-gray-600">{label}</h2>
+          <h2 className="min-h-9 text-xs font-medium leading-4 text-gray-600 sm:min-h-0 sm:text-sm">{label}</h2>
           {loading ? (
             <div className="mt-2 h-6 w-20 animate-pulse rounded bg-gray-200" />
           ) : (

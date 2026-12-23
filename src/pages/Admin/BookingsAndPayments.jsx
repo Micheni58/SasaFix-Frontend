@@ -19,6 +19,7 @@ import {
 import bookingService from "../../api/bookingService";
 import apiClient from "../../api/apiClient";
 import transactionService from "../../api/transactionService";
+import adminProvidersService from "../../services/adminProvidersService";
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 
@@ -239,6 +240,24 @@ function BookingsAndPayments() {
         }
       }
 
+      let providerPhotos = new Map();
+      try {
+        const providerPayload = await adminProvidersService.getProviders({ verification: "all" });
+        const providerList = Array.isArray(providerPayload)
+          ? providerPayload
+          : providerPayload?.service_providers || providerPayload?.providers || providerPayload?.data?.service_providers || providerPayload?.data?.providers || [];
+        providerPhotos = new Map(
+          providerList
+            .filter((provider) => provider.profile_photo_url)
+            .map((provider) => [
+              String(provider.provider_id || provider.service_provider_id || provider.id),
+              provider.profile_photo_url,
+            ])
+        );
+      } catch (providerError) {
+        console.warn("Provider profile photos could not be loaded:", providerError);
+      }
+
       // ── Fetch transaction summary for accurate revenue/commission ──
       try {
         const summaryData = await transactionService.getTransactionSummary();
@@ -268,19 +287,35 @@ function BookingsAndPayments() {
         const status = b.status || "Pending";
         const statusDisplay = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
         const amount = b.amount || b.amountRaw || 0;
+        const providerId = b.service_provider_id || b.serviceProviderId || b.provider_id || b.provider?.provider_id || b.service_provider?.provider_id;
 
         return {
           id: b.id,
           client: b.client_full_name || b.client || b.clientName || `Client #${b.client_id}`,
           client_profile_photo_url: b.client_profile_photo_url,
           provider: b.provider_full_name || b.providerName || b.worker || `Provider #${b.service_provider_id}`,
-          provider_profile_photo_url: b.service_provider?.profile_photo_url || b.raw?.service_provider?.profile_photo_url || null,
+          provider_profile_photo_url:
+            b.provider_profile_photo_url ||
+            b.provider_photo_url ||
+            b.service_provider_profile_photo_url ||
+            b.provider?.profile_photo_url ||
+            b.provider_user?.profile_photo_url ||
+            b.providerUser?.profile_photo_url ||
+            b.service_provider?.profile_photo_url ||
+            b.raw?.provider_profile_photo_url ||
+            b.raw?.service_provider_profile_photo_url ||
+            b.raw?.provider?.profile_photo_url ||
+            b.raw?.provider_user?.profile_photo_url ||
+            b.raw?.providerUser?.profile_photo_url ||
+            b.raw?.service_provider?.profile_photo_url ||
+            providerPhotos.get(String(providerId)) ||
+            null,
           service: b.service_name || b.service || "Service Not Specified",
           date: b.scheduled_date || b.date || null,
           amount: Number(amount),
           commission: Number(amount) * 0.1,
           status: statusDisplay,
-          providerId: b.service_provider_id || b.serviceProviderId,
+          providerId,
           clientId: b.client_id || b.clientId,
           bookingDate: b.created_at || b.createdAt,
           description: b.description || b.details || "",

@@ -53,8 +53,16 @@ const TopRatedProvidersTable = ({ providers = [] }) => {
 
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5b00ff] font-semibold text-white">
-                      {provider.first_name?.charAt(0)}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#5b00ff] font-semibold text-white">
+                      {provider.profile_photo_url ? (
+                        <img
+                          src={provider.profile_photo_url}
+                          alt={`${provider.first_name || ""} ${provider.last_name || ""}`.trim() || "Provider"}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        `${provider.first_name?.charAt(0) || ""}${provider.last_name?.charAt(0) || ""}` || "?"
+                      )}
                     </div>
 
                     <span className="font-medium text-slate-900">

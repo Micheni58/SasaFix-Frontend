@@ -702,7 +702,7 @@ function AdminReportsDisputes() {
     return (
       <div className="admin-layout-shell flex min-h-screen bg-[#f8fafc]">
         <Sidebar role="admin" />
-        <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+        <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
           <Navbar />
           <main className="pt-20 px-4 sm:px-6 pb-10 max-w-7xl mx-auto">
             <div className="mb-8">
@@ -748,7 +748,7 @@ function AdminReportsDisputes() {
   return (
     <div className="admin-layout-shell flex min-h-screen bg-[#f8fafc]">
       <Sidebar role="admin" />
-      <div className="flex-1 ml-16 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300 min-w-0">
+      <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
         <Navbar />
         <main className="pt-20 px-4 sm:px-6 pb-10 max-w-7xl mx-auto">
           {/* ── Page Header ── */}

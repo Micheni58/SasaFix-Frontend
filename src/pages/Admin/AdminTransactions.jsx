@@ -23,6 +23,7 @@ import {
   FileText,
 } from "lucide-react";
 import transactionService from "../../api/transactionService";
+import adminProvidersService from "../../services/adminProvidersService";
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 
@@ -365,12 +366,34 @@ function AdminTransactions() {
     setError(null);
 
     try {
-      const [transactionsData, summaryData] = await Promise.all([
+      const [transactionsData, summaryData, providerPayload] = await Promise.all([
         transactionService.getAllTransactions(),
         transactionService.getTransactionSummary(),
+        adminProvidersService.getProviders({ verification: "all" }).catch(() => []),
       ]);
 
-      setTransactions(transactionsData.transactions || []);
+      const providerList = Array.isArray(providerPayload)
+        ? providerPayload
+        : providerPayload?.service_providers || providerPayload?.providers || providerPayload?.data?.service_providers || providerPayload?.data?.providers || [];
+      const providerPhotos = new Map();
+      providerList.forEach((provider) => {
+        if (!provider.profile_photo_url) return;
+        const providerId = provider.provider_id || provider.service_provider_id || provider.id;
+        const providerName = `${provider.first_name || ""} ${provider.last_name || ""}`.trim().toLowerCase();
+        if (providerId) providerPhotos.set(String(providerId), provider.profile_photo_url);
+        if (providerName) providerPhotos.set(providerName, provider.profile_photo_url);
+      });
+      setTransactions((transactionsData.transactions || []).map((transaction) => ({
+        ...transaction,
+        providerProfilePhotoUrl:
+          transaction.providerProfilePhotoUrl ||
+          transaction.raw?.provider_profile_photo_url ||
+          transaction.raw?.service_provider?.profile_photo_url ||
+          transaction.raw?.provider?.profile_photo_url ||
+          providerPhotos.get(String(transaction.providerId)) ||
+          providerPhotos.get(String(transaction.providerName || "").toLowerCase()) ||
+          null,
+      })));
       setSummary(summaryData || {
         counts: { pending: 0, completed: 0, failed: 0, total: 0 },
         totals: { total_gross: 0, total_commission: 0, total_net: 0 },
@@ -666,8 +689,8 @@ function AdminTransactions() {
                           </td>
                           <td className="px-4 py-4">
                             <div className="flex items-center gap-2.5 whitespace-nowrap">
-                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-100 text-xs font-bold text-purple-600">
-                                {getInitials(t.providerName)}
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-purple-100 text-xs font-bold text-purple-600">
+                                {t.providerProfilePhotoUrl ? <img src={t.providerProfilePhotoUrl} alt={t.providerName || "Provider"} className="h-full w-full object-cover" /> : getInitials(t.providerName)}
                               </div>
                               <span className="text-sm font-medium text-gray-800">
                                 {t.providerName || `Provider #${t.providerId}`}

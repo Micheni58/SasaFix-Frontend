@@ -63,8 +63,15 @@ function SidebarContent({ role = "client" }) {
       "--sidebar-w",
       collapsed ? "5rem" : "18rem"
     );
-    return () => document.documentElement.style.removeProperty("--sidebar-w");
-  }, [collapsed]);
+    document.documentElement.style.setProperty(
+      "--provider-grid-columns",
+      isDesktop && collapsed ? "4" : "3"
+    );
+    return () => {
+      document.documentElement.style.removeProperty("--sidebar-w");
+      document.documentElement.style.removeProperty("--provider-grid-columns");
+    };
+  }, [collapsed, isDesktop]);
 
   const managementPaths = [
     "/admin/subscriptions",

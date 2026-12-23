@@ -36,7 +36,7 @@ const DetailSkeleton = () => (
 );
 
 const QuoteRequestDetail = () => {
-  const { id } = useParams();
+  const { requestId: id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
   

@@ -8,6 +8,11 @@ const bookingRequestService = {
     return response.data;
   },
 
+  createBookingRequest: async (payload) => {
+    const response = await apiClient.post("/booking-requests/", payload);
+    return response.data;
+  },
+
   getMyRequests: async () => {
     const response = await apiClient.get("/booking-requests/mine");
     return response.data;
@@ -23,7 +28,6 @@ const bookingRequestService = {
     return response.data;
   },
 
-  // Provider: list open + targeted requests in their category
   getOpenRequests: async (category) => {
     const params = category ? { category } : {};
     const response = await apiClient.get("/booking-requests/open", { params });

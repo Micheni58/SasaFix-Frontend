@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import HomeNavbar from "../components/HomeNavbar";
 
 const BRAND = "#056db3";
@@ -63,7 +63,7 @@ const RoleSelection = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <HomeNavbar authVariant />
+      <HomeNavbar />
       <div className="flex flex-col items-center justify-center px-4 pb-10 pt-28 sm:pt-32">
       {/* Logo */}
       <div className="flex items-center gap-2 mb-6">
@@ -127,13 +127,13 @@ const RoleSelection = () => {
       {/* Login Link */}
       <p className="mt-4 text-sm text-gray-500">
         Already have an account?{" "}
-        <a
-          href="/login"
+        <Link
+          to="/login"
           style={{ color: BRAND }}
           className="font-medium hover:underline"
         >
           Login
-        </a>
+        </Link>
       </p>
       </div>
     </div>

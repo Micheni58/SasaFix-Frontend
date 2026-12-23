@@ -4,10 +4,8 @@ import { ChevronDown, Search } from "lucide-react";
 
 const suggestions = ["Plumber near me", "Electrician", "House cleaning", "Appliance repair"];
 
-// TODO: wire this up to your real auth source (AuthContext, redux, etc.)
-// Stubbed to check a token in localStorage for now.
 function isAuthenticated() {
-  return Boolean(localStorage.getItem("token"));
+  return Boolean(localStorage.getItem("access_token"));
 }
 
 export default function ServiceSearch({ compact = false }) {
@@ -35,10 +33,14 @@ export default function ServiceSearch({ compact = false }) {
   const search = (term = query) => {
     setOpen(false);
     if (!isAuthenticated()) {
-      const intendedSearch = `/client/find-services${term ? `?search=${encodeURIComponent(term)}` : ""}`;
-      // No account on file yet, so send new visitors to signup.
-      // Signup pages typically link back to /login for returning users.
-      navigate("/signup", { state: { redirectTo: intendedSearch } });
+      navigate("/login", {
+        state: {
+          from: {
+            pathname: "/client/find-services",
+            search: term ? `?search=${encodeURIComponent(term)}` : "",
+          },
+        },
+      });
       return;
     }
     goToResults(term);

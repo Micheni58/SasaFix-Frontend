@@ -13,8 +13,9 @@ export default function Footer() {
         <div>
           <h3 className="font-bold">Quick links</h3>
           <div className="mt-4 space-y-2 text-sm text-white/70">
-            <a href="#about" className="block hover:text-white">About</a>
-            <Link to="/client/find-services" className="block hover:text-white">Services</Link>
+            <Link to="/about" className="block hover:text-white">About</Link>
+            <Link to="/services" className="block hover:text-white">Services</Link>
+            <Link to="/contact" className="block hover:text-white">Contact us</Link>
             <a href="#careers" className="block hover:text-white">Careers</a>
             <a href="#blog" className="block hover:text-white">Blog</a>
           </div>
@@ -23,7 +24,7 @@ export default function Footer() {
           <h3 className="font-bold">Contact</h3>
           <div className="mt-4 space-y-2 text-sm text-white/70">
             <a href="mailto:info@sasafix.co.ke" className="block hover:text-white">info@sasafix.co.ke</a>
-            <a href="tel:+254700000000" className="block hover:text-white">+254 700 000 000</a>
+            <Link to="/contact" className="block hover:text-white">Send us a message</Link>
             <p>Nairobi, Kenya</p>
           </div>
         </div>

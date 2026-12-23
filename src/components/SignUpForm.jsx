@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import authService from "../services/api";
 
 const BRAND = "#056db3";
@@ -470,13 +470,13 @@ const SignUpForm = () => {
 
         <p className="mt-5 text-center text-sm text-gray-500">
           Already have an account?{" "}
-          <a
-            href="/login"
+          <Link
+            to="/login"
             className="font-semibold hover:underline"
             style={{ color: BRAND }}
           >
             Login
-          </a>
+          </Link>
         </p>
       </div>
     </div>

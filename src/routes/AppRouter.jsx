@@ -15,6 +15,9 @@ import Home from "../pages/Home";
 import Login from "../pages/Login";
 import SignUp from "../pages/SignUp";
 import About from "../pages/About";
+import Contact from "../pages/Contact";
+import Services from "../pages/Services";
+import GuestPostJob from "../pages/GuestPostJob";
 import AdminTransactions from "../pages/Admin/AdminTransactions";
 import AdminDashboard from "../pages/Admin/AdminDashboard";
 import AdminNotification from "../pages/Admin/Notification";
@@ -91,7 +94,13 @@ function RouteThemeSync() {
 
 function AuthenticatedLayout() {
   const location = useLocation();
+  const token = localStorage.getItem("access_token");
+  const userRole = getStoredUserRole();
   const role = getSidebarRole(location.pathname);
+
+  if (!token || !userRole) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
 
   return (
     <AuthenticatedLayoutProvider value>
@@ -107,11 +116,12 @@ function AuthenticatedLayout() {
 }
 
 function RoleGuard({ allowedRoles, children }) {
+  const location = useLocation();
   const token = localStorage.getItem("access_token");
   const userRole = getStoredUserRole();
 
   if (!token || !userRole) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   if (!allowedRoles.includes(userRole)) {
@@ -139,13 +149,16 @@ export default function AppRouter() {
         <Route path="/signup" element={<RoleSelection />} />
         <Route path="/signup/details" element={<SignUp />} />
         <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/guest-post-job" element={<GuestPostJob />} />
         <Route
           path="/email-verification-sent"
           element={<EmailVerificationSent />}
         />
         <Route
           path="/providers/:providerId"
-          element={<ProviderProfilePage />}
+          element={protectedRoute("client", <ProviderProfilePage />)}
         />
 
         {/* Protected/Dashboard Routes */}
@@ -282,7 +295,7 @@ export default function AppRouter() {
             element={protectedRoute("client", <MyQuoteRequests />)}
           />
           <Route
-            path="/client/quotes/:id"
+            path="/client/quotes/:requestId"
             element={protectedRoute("client", <QuoteRequestDetail />)}
           />
 
@@ -328,7 +341,14 @@ export default function AppRouter() {
             element={protectedRoute("provider", <Subscription />)}
           />
 
-          <Route path="/profile" element={<Profile />} />
+          <Route
+            path="/profile"
+            element={
+              <RoleGuard allowedRoles={["admin", "client", "provider"]}>
+                <Profile />
+              </RoleGuard>
+            }
+          />
 
           <Route
             path="/provider/my-jobs"

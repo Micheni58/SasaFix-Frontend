@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import authService from "../services/api";
 
 const MailIcon = () => (
@@ -58,6 +58,7 @@ const LoginForm = () => {
   const [showPass, setShowPass] = useState(false);
   const [remember, setRemember] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -73,8 +74,16 @@ const LoginForm = () => {
       const response = await authService.login(formData);
       const user = response.user;
       console.log("Login successful:", user);
+      const requestedPath = location.state?.from;
+      const redirectTo = typeof requestedPath === "string"
+        ? requestedPath
+        : requestedPath?.pathname
+          ? `${requestedPath.pathname}${requestedPath.search || ""}${requestedPath.hash || ""}`
+          : "";
 
-      if (user.role === "admin") {
+      if (user.role === "client" && redirectTo.startsWith("/client/") && !redirectTo.startsWith("//")) {
+        navigate(redirectTo, { replace: true });
+      } else if (user.role === "admin") {
         navigate("/admin");
       } else if (user.role === "service_provider") {
         navigate("/provider");
@@ -308,7 +317,7 @@ const LoginForm = () => {
         </form>
 
         <p className="lf-signup">
-          Don't have an account? <a href="/signup">Sign up</a>
+          Don't have an account? <Link to="/signup">Sign up</Link>
         </p>
       </div>
     </>

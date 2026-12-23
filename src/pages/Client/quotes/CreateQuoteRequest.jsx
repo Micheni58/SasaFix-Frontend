@@ -1,6 +1,6 @@
 // src/pages/Client/quotes/CreateQuoteRequest.jsx
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ChevronLeft, X, Loader2, Send, MapPin, Lightbulb, UserCheck,
@@ -11,6 +11,9 @@ import Navbar from "../../../components/Navbar";
 import { uploadImage } from "../../../api/uploadService";
 import bookingRequestService from "../../../api/bookingRequestService";
 import { useToast } from "../../../components/ui/ToastProvider";
+import { getCategories } from "../../../services/discoveryApi";
+import { readCategories } from "../../../utils/categories";
+import { normalizeApiError } from "../../../api/errors";
 
 const CATEGORIES = [
   "Plumbing", "Electrical", "Carpentry", "Cleaning",
@@ -54,10 +57,16 @@ const CreateQuoteRequest = () => {
   const navigate = useNavigate();
   const toast = useToast();
   const [searchParams] = useSearchParams();
+  const requestedCategory = searchParams.get("category") || "";
   const targetProviderId = searchParams.get("providerId");
+  const [categories, setCategories] = useState(() =>
+    requestedCategory && !CATEGORIES.includes(requestedCategory)
+      ? [...CATEGORIES, requestedCategory]
+      : CATEGORIES
+  );
 
   const [form, setForm] = useState({
-    service_category: "",
+    service_category: requestedCategory,
     title: "",
     description: "",
     location: "",
@@ -67,6 +76,24 @@ const CreateQuoteRequest = () => {
     preferred_time_start: "",
     preferred_time_end: "",
   });
+
+  useEffect(() => {
+    let active = true;
+    getCategories()
+      .then((payload) => {
+        const names = readCategories(payload).map((category) => category.name);
+        if (active && names.length) {
+          setCategories(requestedCategory && !names.includes(requestedCategory)
+            ? [...names, requestedCategory]
+            : names);
+        }
+      })
+      .catch(() => {
+        // Keep the built-in options available if category lookup is temporarily unavailable.
+      });
+
+    return () => { active = false; };
+  }, [requestedCategory]);
 
   const [photos, setPhotos] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -171,11 +198,11 @@ const CreateQuoteRequest = () => {
         preferred_time_end: form.preferred_time_end ? `${form.preferred_time_end}:00` : null,
       };
 
-      const result = await bookingRequestService.createRequest(payload);
+      const result = await bookingRequestService.createBookingRequest(payload);
       toast.success("Request created", "Providers can now send you quotes.");
       navigate(`/client/quotes/${result.id}`);
     } catch (error) {
-      toast.error("Failed to create request", error.response?.data?.detail || error.message);
+      toast.error("Failed to create request", normalizeApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -184,7 +211,7 @@ const CreateQuoteRequest = () => {
   return (
     <div className="flex min-h-screen bg-[#f8fafc]">
       <Sidebar role="client" />
-      <div className="ml-16 min-w-0 flex-1 lg:ml-[var(--sidebar-w,18rem)] transition-[margin] duration-300">
+      <div className="ml-16 min-w-0 flex-1 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
         <Navbar />
         <main className="mx-auto w-full max-w-5xl px-4 pb-12 pt-20 sm:px-6">
           <button
@@ -215,7 +242,7 @@ const CreateQuoteRequest = () => {
               <Card title="What do you need?" hint="Pick the closest category, then describe the job.">
                 <Field label="Service category" required>
                   <div className="flex flex-wrap gap-2" role="group" aria-label="Service category">
-                    {CATEGORIES.map((c) => {
+                    {categories.map((c) => {
                       const active = form.service_category === c;
                       return (
                         <button

@@ -1,7 +1,7 @@
 // src/pages/ServiceDiscovery/FindServices.jsx
 
 import { useState, useEffect, useRef } from "react";
-import { Search, ClipboardPlus, ArrowRight, Map as MapIcon, SlidersHorizontal } from "lucide-react";
+import { Search, ClipboardPlus, ArrowRight, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { useSearchParams, Link } from "react-router-dom";
 
 import FilterSidebar from "../../components/filters/FilterSidebar";
@@ -12,11 +12,9 @@ import { useProviderSearch } from "../../hooks/userProviderSearch";
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 
-// Keep provider cards readable on narrow screens, then use an auto-fill grid at larger widths.
-const CARD_GRID =
-  "grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] sm:gap-4";
+const CARD_GRID = "grid grid-cols-3 gap-2 sm:gap-4 lg:grid-cols-[repeat(var(--provider-grid-columns,3),minmax(0,1fr))]";
 
-const CARD_CELL = "min-w-0";
+const CARD_CELL = "w-full min-w-0 h-full";
 
 const ProviderCardSkeleton = () => (
   <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm" aria-hidden="true">
@@ -68,14 +66,33 @@ const FindServices = () => {
 
   useEffect(() => {
     const search = searchParams.get("search") || "";
+    const category = searchParams.get("category") || "";
+    const searchKey = JSON.stringify([search, category]);
 
-    // Only sync and set if the URL search actually changed
-    if (lastSearchRef.current === search) return;
-    lastSearchRef.current = search;
+    // Keep URL-driven searches and categories in sync without repeated updates.
+    if (lastSearchRef.current === searchKey) return;
+    lastSearchRef.current = searchKey;
 
     setSearchTerm(search);
     set("search", search);
+    set("category", category);
   }, [searchParams, set]);
+
+  useEffect(() => {
+    if (!showFilters) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setShowFilters(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [showFilters]);
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -169,16 +186,16 @@ const FindServices = () => {
             {/* Mobile-only filter toggle */}
             <button
               onClick={() => setShowFilters((prev) => !prev)}
-              className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 lg:hidden"
+              aria-expanded={showFilters}
+              aria-controls="mobile-provider-filters"
+              className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-[#056db3] hover:text-[#056db3] lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              {showFilters ? "Hide Filters" : "Show Filters"}
+              Filters
             </button>
 
-            {/* Filter sidebar: collapsible on mobile, always visible on desktop */}
-            <div
-              className={`${showFilters ? "block" : "hidden"} w-full lg:block lg:w-auto lg:shrink-0`}
-            >
+            {/* Persistent desktop filters */}
+            <div className="hidden lg:block lg:w-auto lg:shrink-0">
               <FilterSidebar
                 filters={filters}
                 categories={categories}
@@ -194,7 +211,13 @@ const FindServices = () => {
               {/* Results header + map toggle */}
               <div className="mb-4 flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-gray-900">
-                  {loading ? "Loading…" : `All Workers (${total})`}
+                  {loading ? (
+                    <span role="status" aria-label="Loading provider count">
+                      <span className="loading-skeleton inline-block h-5 w-32 rounded-md align-middle" aria-hidden="true" />
+                    </span>
+                  ) : (
+                    `All Workers (${total})`
+                  )}
                 </h2>
 
                 <button
@@ -341,6 +364,61 @@ const FindServices = () => {
               </div>
             </div>
           </div>
+
+          {/* Mobile filter bottom sheet keeps results in view while filters are changed. */}
+          {showFilters && (
+            <div
+              className="fixed inset-0 z-70 flex items-end bg-slate-950/45 backdrop-blur-sm lg:hidden"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) setShowFilters(false);
+              }}
+            >
+              <section
+                id="mobile-provider-filters"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="mobile-filter-title"
+                className="flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl"
+              >
+                <header className="flex shrink-0 items-center justify-between border-b border-gray-100 px-5 py-4">
+                  <div>
+                    <h2 id="mobile-filter-title" className="text-lg font-bold text-gray-900">Filters</h2>
+                    <p className="mt-0.5 text-xs text-gray-500">Narrow down the workers you see</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowFilters(false)}
+                    aria-label="Close filters"
+                    className="rounded-full bg-gray-100 p-2 text-gray-600 transition hover:bg-gray-200"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </header>
+
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+                  <FilterSidebar
+                    filters={filters}
+                    categories={categories}
+                    onSet={set}
+                    onSetLocation={setLocation}
+                    onClearLocation={clearLocation}
+                    onReset={reset}
+                    showHeader={false}
+                  />
+                </div>
+
+                <footer className="shrink-0 border-t border-gray-100 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                  <button
+                    type="button"
+                    onClick={() => setShowFilters(false)}
+                    className="w-full rounded-xl bg-[#056db3] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#045b96]"
+                  >
+                    Show {total} {total === 1 ? "worker" : "workers"}
+                  </button>
+                </footer>
+              </section>
+            </div>
+          )}
         </main>
       </div>
     </div>

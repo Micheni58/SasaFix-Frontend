@@ -2,7 +2,26 @@
 
 import apiClient from "./apiClient";
 
+export const createGuestRequest = async (data) => {
+  const response = await apiClient.post("/quotes/guest-request", data);
+  if (!response.data?.request_id) {
+    throw new Error("Invalid server response: missing request_id");
+  }
+  return response.data;
+};
+
+export const verifyGuestRequest = async (requestId, otp) => {
+  const response = await apiClient.post(`/quotes/guest-request/${requestId}/verify`, { otp });
+  if (!response.data?.access_token || !response.data?.user) {
+    throw new Error("Invalid server response: missing access_token or user");
+  }
+  return response.data;
+};
+
 const quoteService = {
+  createGuestRequest,
+  verifyGuestRequest,
+
   // Client methods
   getQuotesForRequest: async (requestId) => {
     const response = await apiClient.get(`/quotes/requests/${requestId}`);
@@ -21,7 +40,6 @@ const quoteService = {
 
   // Provider methods
   getMyQuotes: async () => {
-    // FIX: was /booking-requests/my-quotes, should be /quotes/mine
     const response = await apiClient.get("/quotes/mine");
     return response.data;
   },

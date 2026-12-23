@@ -92,7 +92,7 @@ export async function getCategories() {
   const response = await fetch(`${API_URL}/categories`);
 
   if (!response.ok) {
-    return { categories: [] };
+    throw new Error("Failed to load service categories.");
   }
 
   return await response.json();

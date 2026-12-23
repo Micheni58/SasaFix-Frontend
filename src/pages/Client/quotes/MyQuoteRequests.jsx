@@ -98,12 +98,12 @@ const MyQuoteRequests = () => {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[#f8fafc]">
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-[#f8fafc]">
       <Sidebar role="client" />
-      <div className="flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300 min-w-0">
+      <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
         <Navbar />
-        <main className="px-4 pb-10 pt-20 sm:px-6">
-          <div className="mx-auto max-w-6xl">
+        <main className="min-w-0 px-3 pb-6 pt-20 sm:px-6">
+          <div className="mx-auto w-full min-w-0 max-w-6xl">
             <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="mb-1 text-sm font-semibold text-[#056db3]">CUSTOM SERVICE</p>
@@ -150,7 +150,7 @@ const MyQuoteRequests = () => {
                   </div>
                 ) : (
                   <>
-                    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <div className="hidden overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm sm:block">
                       <table className="dark-quote-requests-table w-full min-w-160 text-left text-sm">
                         <thead className="border-b border-gray-200 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
                           <tr>
@@ -199,6 +199,43 @@ const MyQuoteRequests = () => {
                           ))}
                         </tbody>
                       </table>
+                    </div>
+                    <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm sm:hidden">
+                      {requests.map((req) => (
+                        <article
+                          key={`mobile-${req.id}`}
+                          tabIndex={0}
+                          role="link"
+                          aria-label={`View ${req.title}`}
+                          className="cursor-pointer space-y-3 p-4 transition-colors hover:bg-blue-50/50 focus:bg-blue-50 focus:outline-none"
+                          onClick={() => navigate(`/client/quotes/${req.id}`)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              navigate(`/client/quotes/${req.id}`);
+                            }
+                          }}
+                        >
+                          <div className="flex min-w-0 items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="wrap-break-word font-semibold text-gray-900">{req.title}</h3>
+                              <p className="mt-1 text-xs text-gray-400">Request #{req.id}</p>
+                            </div>
+                            <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-gray-400" />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 text-sm">
+                            <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
+                              {req.service_category}
+                            </span>
+                            <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#056db3]">
+                              {req.quotes_count || 0} {req.quotes_count === 1 ? "quote" : "quotes"}
+                            </span>
+                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${STATUS_COLORS[req.status] || "bg-gray-100 text-gray-700"}`}>
+                              {req.status}
+                            </span>
+                          </div>
+                        </article>
+                      ))}
                     </div>
                   </>
                 )}

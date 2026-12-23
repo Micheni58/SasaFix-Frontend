@@ -40,8 +40,6 @@ export default function Login() {
   return (
     <>
       <style>{`
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
         .sh-root { min-height: 100vh; display: flex; padding-top: 72px; }
 
         .sh-left {
@@ -131,7 +129,7 @@ export default function Login() {
         }
       `}</style>
 
-      <HomeNavbar authVariant />
+      <HomeNavbar />
 
       <div className="sh-root">
         {/* LEFT */}

@@ -19,7 +19,7 @@ const RATINGS     = [
   { label: "3+",   value: 3.0 },
 ];
 
-const FilterSidebar = ({ filters, categories, onSet, onSetLocation, onClearLocation, onReset }) => {
+const FilterSidebar = ({ filters, categories, onSet, onSetLocation, onClearLocation, onReset, showHeader = true }) => {
   const [locInput,    setLocInput]    = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const [showDrop,    setShowDrop]    = useState(false);
@@ -52,15 +52,17 @@ const FilterSidebar = ({ filters, categories, onSet, onSetLocation, onClearLocat
   const cats = categories.length > 0 ? ["All Services", ...categories] : STATIC_CATS;
 
   return (
-    <div className="filter-sidebar shrink-0 rounded-xl border border-gray-200 bg-white p-5 shadow-sm" style={{ width: 220 }}>
+    <div className="filter-sidebar w-full shrink-0 rounded-xl border border-gray-200 bg-white p-5 shadow-sm lg:w-55">
 
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-base font-bold text-gray-900">Filters</span>
-        <button onClick={onReset} className="text-sm font-medium text-[#056db3] hover:text-[#045b96]">
-          Clear All
-        </button>
-      </div>
+      {showHeader && (
+        <div className="mb-4 flex items-center justify-between">
+          <span className="text-base font-bold text-gray-900">Filters</span>
+          <button onClick={onReset} className="text-sm font-medium text-[#056db3] hover:text-[#045b96]">
+            Clear All
+          </button>
+        </div>
+      )}
 
       {/* ── Service Category ─────────────────────────── */}
       <div className="mb-5">

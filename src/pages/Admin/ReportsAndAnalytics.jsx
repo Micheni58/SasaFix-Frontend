@@ -5,6 +5,8 @@ import ServiceCategoriesChart from "../../components/admin/Reports/ServiceCatego
 import UserGrowthChart from "../../components/admin/Reports/UserGrowthChart";
 import TopRatedProvidersTable from "../../components/admin/Reports/TopRatedProvidersTable";
 import reportsService from "../../services/reportsService";
+import adminProvidersService from "../../services/adminProvidersService";
+import apiClient from "../../api/apiClient";
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 
@@ -27,9 +29,47 @@ const ReportsAnalytics = () => {
       setLoading(true);
       setError("");
 
-      const data = await reportsService.getReports(period);
-
-      setReports(data);
+      const [data, providerPayload, usersResponse] = await Promise.all([
+        reportsService.getReports(period),
+        adminProvidersService.getProviders({ verification: "all" }).catch(() => []),
+        apiClient.get("/users/").catch(() => ({ data: [] })),
+      ]);
+      const providerList = Array.isArray(providerPayload)
+        ? providerPayload
+        : providerPayload?.service_providers || providerPayload?.providers || providerPayload?.data?.service_providers || providerPayload?.data?.providers || [];
+      const providerPhotos = new Map();
+      const userPayload = usersResponse?.data?.data ?? usersResponse?.data ?? [];
+      const users = Array.isArray(userPayload)
+        ? userPayload
+        : userPayload?.users || userPayload?.items || userPayload?.results || [];
+      users.forEach((user) => {
+        if (!user.profile_photo_url) return;
+        [user.id, user.user_id, user.provider_id].filter(Boolean).forEach((id) => {
+          providerPhotos.set(String(id), user.profile_photo_url);
+        });
+        const name = `${user.first_name || ""} ${user.last_name || ""}`.trim().toLowerCase();
+        if (name) providerPhotos.set(name, user.profile_photo_url);
+      });
+      providerList.forEach((provider) => {
+        if (!provider.profile_photo_url) return;
+        const providerId = provider.provider_id || provider.service_provider_id || provider.id;
+        const providerName = `${provider.first_name || ""} ${provider.last_name || ""}`.trim().toLowerCase();
+        [providerId, provider.user_id, provider.client_id].filter(Boolean).forEach((id) => {
+          if (!providerPhotos.has(String(id))) providerPhotos.set(String(id), provider.profile_photo_url);
+        });
+        if (providerName && !providerPhotos.has(providerName)) providerPhotos.set(providerName, provider.profile_photo_url);
+      });
+      setReports({
+        ...data,
+        top_rated_providers: (data.top_rated_providers || []).map((provider) => ({
+          ...provider,
+          profile_photo_url:
+            provider.profile_photo_url ||
+            providerPhotos.get(String(provider.provider_user_id || provider.user_id || provider.provider_id || provider.id)) ||
+            providerPhotos.get(`${provider.first_name || ""} ${provider.last_name || ""}`.trim().toLowerCase()) ||
+            null,
+        })),
+      });
     } catch (err) {
       console.error("Failed to load reports:", err);
       setError(

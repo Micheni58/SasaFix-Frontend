@@ -12,6 +12,7 @@ import {
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 import adminSubscriptionsService from "../../services/adminSubscriptionsService";
+import adminProvidersService from "../../services/adminProvidersService";
 
 const statusStyles = {
   Active: "bg-emerald-50 text-emerald-700",
@@ -35,7 +36,7 @@ function getInitials(provider) {
   return provider.provider.split(" ").map((part) => part[0]).join("").toUpperCase();
 }
 
-function normalizeSubscription(item) {
+function normalizeSubscription(item, providerPhotos = new Map()) {
   const providerName = `${item.first_name || ""} ${item.last_name || ""}`.trim();
   const commissionRate = Number(item.commission_rate) || 0;
 
@@ -43,6 +44,11 @@ function normalizeSubscription(item) {
     ...item,
     id: item.provider_id,
     providerId: item.provider_id,
+    profilePhotoUrl:
+      item.profile_photo_url ||
+      providerPhotos.get(String(item.provider_id)) ||
+      providerPhotos.get(providerName.toLowerCase()) ||
+      null,
     provider: providerName || "Unnamed provider",
     email: item.email || "-",
     startDate: item.start_date,
@@ -98,13 +104,27 @@ export default function Subscriptions() {
     try {
       setLoading(true);
       setError("");
-      const response = await adminSubscriptionsService.list({
-        plan: planFilter,
-        status: statusFilter,
-        search: search.trim(),
+      const [response, providerPayload] = await Promise.all([
+        adminSubscriptionsService.list({
+          plan: planFilter,
+          status: statusFilter,
+          search: search.trim(),
+        }),
+        adminProvidersService.getProviders({ verification: "all" }).catch(() => []),
+      ]);
+      const providerList = Array.isArray(providerPayload)
+        ? providerPayload
+        : providerPayload?.service_providers || providerPayload?.providers || providerPayload?.data?.service_providers || providerPayload?.data?.providers || [];
+      const providerPhotos = new Map();
+      providerList.forEach((provider) => {
+        if (!provider.profile_photo_url) return;
+        const providerId = provider.provider_id || provider.service_provider_id || provider.id;
+        const providerName = `${provider.first_name || ""} ${provider.last_name || ""}`.trim().toLowerCase();
+        if (providerId) providerPhotos.set(String(providerId), provider.profile_photo_url);
+        if (providerName) providerPhotos.set(providerName, provider.profile_photo_url);
       });
       const items = response.subscriptions || [];
-      setSubscriptions(items.map(normalizeSubscription));
+      setSubscriptions(items.map((item) => normalizeSubscription(item, providerPhotos)));
       setSummary({
         total: Number(response.total) || 0,
         active: Number(response.active) || 0,
@@ -248,7 +268,7 @@ export default function Subscriptions() {
                 <tbody className="divide-y divide-gray-100">
                   {filteredSubscriptions.map((subscription) => (
                       <tr key={subscription.id} className="align-middle transition-colors hover:bg-gray-50">
-                        <td className="px-5 py-4"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-[#056db3]">{getInitials(subscription)}</div><div><p className="font-semibold text-gray-800">{subscription.provider}</p><p className="text-xs text-gray-400">Provider #{subscription.providerId}</p></div></div></td>
+                        <td className="px-5 py-4"><div className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-sm font-bold text-[#056db3]">{subscription.profilePhotoUrl ? <img src={subscription.profilePhotoUrl} alt={subscription.provider} className="h-full w-full object-cover" /> : getInitials(subscription)}</div><div><p className="font-semibold text-gray-800">{subscription.provider}</p><p className="text-xs text-gray-400">Provider #{subscription.providerId}</p></div></div></td>
                         <td className="px-5 py-4 text-sm text-gray-600">{subscription.email}</td>
                         <td className="px-5 py-4 text-sm"><p className="font-medium capitalize text-gray-700">{subscription.plan}</p><p className="mt-1 text-xs text-gray-400">{formatDate(subscription.startDate)} – {formatDate(subscription.endDate)}</p></td>
                         <td className="px-5 py-4"><StatusBadge status={subscription.status} /></td>

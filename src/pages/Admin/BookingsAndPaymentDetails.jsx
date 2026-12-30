@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import bookingService from "../../api/bookingService";
+import adminUserService from "../../api/adminUserService";
 import ratingService from "../../api/ratingService";
 import reviewService from "../../api/reviewService";
 import Sidebar from "../../layout/Sidebar";
@@ -294,6 +295,30 @@ function BookingsAndPaymentsDetails() {
         return;
       }
 
+      let clientProfile = {};
+      const clientIds = [
+        data.raw?.client?.user_id,
+        data.raw?.client?.user?.id,
+        data.raw?.client_user_id,
+        data.raw?.client_id,
+        data.clientId,
+        data.raw?.clientId,
+        data.raw?.client?.id,
+      ].filter((id, index, all) => id && all.indexOf(id) === index);
+      const clientId = clientIds[0];
+      for (const candidateId of clientIds) {
+        try {
+          const candidate = await adminUserService.getUserDetails(candidateId);
+          clientProfile = candidate || clientProfile;
+          if (
+            candidate?.email || candidate?.email_address || candidate?.phone_number ||
+            candidate?.phone || candidate?.contact_phone || candidate?.contact_email
+          ) break;
+        } catch (clientError) {
+          console.warn("Could not fetch client contact details:", clientError);
+        }
+      }
+
       // Fetch provider details (ratings and reviews)
       let providerRatings = { averageScore: 0, totalRatings: 0 };
       let providerReviews = [];
@@ -395,8 +420,35 @@ function BookingsAndPaymentsDetails() {
         duration: duration,
         createdOn: data.created_at || data.createdAt || data.raw?.created_at,
         lastUpdated: data.updated_at || data.updatedAt || data.raw?.updated_at,
-        clientEmail: data.clientEmail || data.raw?.client_email || data.raw?.client?.email || "No email",
-        clientPhone: data.clientPhone || data.raw?.client_phone || data.raw?.client?.phone || "No phone",
+        clientEmail:
+          data.clientEmail ||
+          data.raw?.client_email ||
+          data.raw?.client?.email ||
+          data.raw?.client_user?.email ||
+          data.raw?.client_details?.email ||
+          data.raw?.client?.contact_email ||
+          clientProfile.email ||
+          clientProfile.email_address ||
+          clientProfile.contact_email ||
+          clientProfile.details?.email ||
+          clientProfile.details?.user?.email ||
+          "No email",
+        clientPhone:
+          data.clientPhone ||
+          data.raw?.client_phone ||
+          data.raw?.client?.phone_number ||
+          data.raw?.client?.phone ||
+          data.raw?.client_user?.phone_number ||
+          data.raw?.client_user?.phone ||
+          data.raw?.client_details?.phone_number ||
+          data.raw?.client_details?.phone ||
+          clientProfile.phone_number ||
+          clientProfile.phone ||
+          clientProfile.contact_phone ||
+          clientProfile.details?.phone_number ||
+          clientProfile.details?.phone ||
+          clientProfile.details?.user?.phone_number ||
+          "No phone",
         providerEmail: data.providerEmail || data.raw?.provider_email || data.raw?.service_provider?.contact_email || "No email",
         providerPhone: data.providerPhone || data.raw?.provider_phone || data.raw?.service_provider?.contact_phone || "No phone",
         providerCategory: data.raw?.service_provider?.service_type || data.raw?.service_provider?.category || "Service Provider",
@@ -409,7 +461,7 @@ function BookingsAndPaymentsDetails() {
         providerInitials: getInitials(providerName),
         client_profile_photo_url: data.raw?.client_profile_photo_url,
         provider_profile_photo_url: data.raw?.service_provider?.profile_photo_url,
-        clientId: data.clientId || data.raw?.client_id,
+        clientId,
         providerId: data.serviceProviderId || data.raw?.service_provider_id,
         timeline: timelineItems,
         raw: data,

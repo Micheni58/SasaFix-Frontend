@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, memo, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { Plus, Trash2, Pencil, X, Check, Loader2, Clock3 } from "lucide-react";
+import { Star } from "lucide-react";
 import Sidebar from "../layout/Sidebar";
 import Navbar from "../components/Navbar";
 import { getSidebarRole, getStoredProviderId } from "../utils/sidebarRole";
@@ -9,6 +10,9 @@ import apiClient from "../api/apiClient";
 import providerServiceApi from "../api/providerServiceApi";
 import { useToast } from "../components/ui/ToastProvider";
 import ThemeSettings from "../components/profile/ThemeSettings";
+import PriceSuggestion from "../components/ai/PriceSuggestion";
+import ReviewAnalysis from "../components/ai/ReviewAnalysis";
+import { Skeleton } from "../components/ui/Skeleton";
 
 const BRAND = "#056db3";
 const BRAND_DARK = "#04599a";
@@ -160,9 +164,12 @@ const SERVICE_CATEGORIES = [
   "Other",
 ];
 
+const StarIcon = () => <Star className="h-[18px] w-[18px]" strokeWidth={1.6} />;
+
 const NAV = [
   { id: "personal", label: "Personal Info", icon: <UserIcon /> },
   { id: "professional", label: "Professional Info", icon: <BriefIcon /> },
+  { id: "reviews", label: "Reviews & Insights", icon: <StarIcon /> },
   { id: "services", label: "My Services", icon: <WrenchIcon /> },
   { id: "availability", label: "Availability", icon: <CalIcon /> },
   { id: "location", label: "Location", icon: <PinIcon /> },
@@ -458,7 +465,7 @@ const PersonalInfo = ({ user, onSaved }) => {
 // Professional Info
 // ─────────────────────────────────────────────────────────────
 
-const ProfessionalInfo = () => {
+const ProfessionalInfo = ({ user }) => {
   const providerId = getStoredProviderId();
   const toast = useToast();
 
@@ -630,6 +637,17 @@ const ProfessionalInfo = () => {
       >
         {saving ? "Saving..." : "Save Changes"}
       </button>
+      <div className="mt-8 pt-6 border-t border-gray-100">
+        <PriceSuggestion
+          providerId={providerId}
+          serviceCategory={form.service_category}
+          location={user?.city || ""}
+          currentRate={form.hourly_rate}
+          onPriceUpdate={(rate) =>
+            setForm((p) => ({ ...p, hourly_rate: String(rate) }))
+          }
+        />
+      </div>
     </div>
   );
 };
@@ -792,8 +810,26 @@ const MyServices = () => {
         <p className="text-sm text-gray-400 mb-6">
           Add the fixed-price services you offer to clients
         </p>
-        <div className="bg-gray-50 rounded-xl p-10 text-center">
-          <p className="text-sm text-gray-500">Loading services...</p>
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-start justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4"
+            >
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3 w-2/3" />
+                <div className="flex gap-3 pt-1">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+              </div>
+              <div className="flex gap-1">
+                <Skeleton className="h-8 w-8" rounded="rounded-lg" />
+                <Skeleton className="h-8 w-8" rounded="rounded-lg" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -1175,8 +1211,21 @@ const Availability = () => {
           Set the days and hours you're available for bookings
         </p>
 
-        <div className="bg-gray-50 rounded-xl p-10 text-center">
-          <p className="text-sm text-gray-500">Loading availability...</p>
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-3 p-3 rounded-xl border border-gray-200 bg-gray-50"
+            >
+              <Skeleton className="h-[18px] w-[18px]" rounded="rounded" />
+              <Skeleton className="h-4 w-24" />
+              <div className="ml-auto flex items-center gap-2">
+                <Skeleton className="h-7 w-[110px]" rounded="rounded-lg" />
+                <Skeleton className="h-4 w-4" />
+                <Skeleton className="h-7 w-[110px]" rounded="rounded-lg" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -1605,6 +1654,20 @@ const HelpSupport = () => (
   </div>
 );
 
+// Reviews & Insights wraps ReviewAnalysis, which hydrates saved insights and reviews from the backend.
+const Reviews = () => {
+  const providerId = getStoredProviderId();
+  return (
+    <div>
+      <h2 className="text-xl font-bold text-gray-900 mb-1">Reviews & Insights</h2>
+      <p className="text-sm text-gray-400 mb-6">
+        Your client reviews and AI-powered feedback
+      </p>
+      <ReviewAnalysis providerId={providerId} />
+    </div>
+  );
+};
+
 // ─────────────────────────────────────────────────────────────
 // Main Profile Page
 // ─────────────────────────────────────────────────────────────
@@ -1644,7 +1707,8 @@ function Profile() {
 
   const sections = {
     personal: <PersonalInfo user={user} onSaved={setUser} />,
-    professional: <ProfessionalInfo />,
+    professional: <ProfessionalInfo user={user} />,
+    reviews: <Reviews />,
     services: <MyServices />,
     availability: <Availability />,
     location: <Location user={user} />,

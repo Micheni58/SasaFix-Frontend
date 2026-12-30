@@ -17,6 +17,8 @@ import {
 import Sidebar from "../../layout/Sidebar";
 import Navbar from "../../components/Navbar";
 import { useToast } from "../../components/ui/ToastProvider";
+import adminUserService from "../../api/adminUserService";
+import bookingService from "../../api/bookingService";
 
 const API = import.meta.env.VITE_API_URL || "/api";
 const authHeaders = () => ({
@@ -52,13 +54,13 @@ const Avatar = ({ name, photoUrl }) => {
   );
 };
 
-const ConfirmModal = ({ msg, onConfirm, onCancel }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
-    <div className="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-6 shadow-2xl">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-        <Ban className="h-5 w-5" />
+const ConfirmModal = ({ msg, type, onConfirm, onCancel }) => (
+  <div className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto bg-slate-950/55 p-4 backdrop-blur-sm">
+    <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl">
+      <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl ${type === "delete" ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-600"}`}>
+        {type === "delete" ? <Trash2 className="h-5 w-5" /> : <Ban className="h-5 w-5" />}
       </div>
-      <h2 className="text-lg font-bold text-gray-900">Confirm user action</h2>
+      <h2 className="text-lg font-bold text-gray-900">{type === "delete" ? "Delete user?" : "Update user access?"}</h2>
       <p className="mb-6 mt-2 text-sm leading-6 text-gray-500">{msg}</p>
       <div className="flex gap-3">
         <button
@@ -89,6 +91,12 @@ function Users() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [selected, setSelected] = useState(new Set());
   const [confirm, setConfirm] = useState(null);
+  useEffect(() => {
+    if (!confirm) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [confirm]);
   const showToast = (msg, ok = true) => {
     if (ok) toast.success(msg);
     else toast.error("Action failed", msg);
@@ -99,10 +107,33 @@ function Users() {
       try {
         const response = await fetch(`${API}/users/`, { headers: authHeaders() });
         if (!response.ok) throw new Error("Failed to fetch users");
-        const data = await response.json();
-        const userList = Array.isArray(data) ? data : data.users || data.items || [];
+        const payload = await response.json();
+        const data = payload?.data ?? payload;
+        const userList = Array.isArray(data) ? data : data.users || data.items || data.results || [];
         setUsers(userList);
         setFiltered(userList);
+
+        const providersMissingCount = userList.filter((user) => {
+          const role = String(user.role || "").toLowerCase();
+          const count = user.total_bookings ?? user.booking_count ?? user.bookings_count ?? user.totalBookings;
+          return (role === "provider" || role === "service_provider") && (!Number.isFinite(Number(count)) || Number(count) === 0);
+        });
+        for (let start = 0; start < providersMissingCount.length; start += 5) {
+          const batch = providersMissingCount.slice(start, start + 5);
+          const results = await Promise.allSettled(batch.map(async (user) => {
+            const aggregate = await adminUserService.getUserBookings(user.id, "provider");
+            if (aggregate.bookings.length) return aggregate.bookings.length;
+            const providerId = user.provider_id || user.details?.provider_id;
+            if (!providerId) return 0;
+            const bookings = await bookingService.listProviderBookings(providerId);
+            return Array.isArray(bookings) ? bookings.length : 0;
+          }));
+          setUsers((current) => current.map((user) => {
+            const index = batch.findIndex((candidate) => candidate.id === user.id);
+            if (index < 0 || results[index].status !== "fulfilled") return user;
+            return { ...user, total_bookings: results[index].value };
+          }));
+        }
       } catch (error) {
         console.error("Error fetching users:", error);
         showToast("Failed to load users.", false);
@@ -209,6 +240,7 @@ function Users() {
       <button
         onClick={() =>
           setConfirm({
+            type: "suspend",
             msg: user.is_suspended
               ? `Unsuspend ${user.first_name}?`
               : `Suspend ${user.first_name}? They won't be able to log in.`,
@@ -224,6 +256,7 @@ function Users() {
       <button
         onClick={() =>
           setConfirm({
+            type: "delete",
             msg: `Permanently delete ${user.first_name} ${user.last_name}? This cannot be undone.`,
             action: () => deleteUser(user.id),
           })
@@ -257,8 +290,8 @@ function Users() {
       <Sidebar role="admin" />
       <div className="min-w-0 flex-1 ml-16 lg:ml-(--sidebar-w,18rem) transition-[margin] duration-300">
         <Navbar />
-        <main className="mx-auto w-full max-w-7xl space-y-5 px-3 pb-8 pt-20 sm:space-y-6 sm:px-6">
-          {confirm && <ConfirmModal msg={confirm.msg} onConfirm={confirm.action} onCancel={() => setConfirm(null)} />}
+        <main className="w-full space-y-5 px-3 pb-8 pt-20 sm:space-y-6 sm:px-6">
+          {confirm && <ConfirmModal msg={confirm.msg} type={confirm.type} onConfirm={confirm.action} onCancel={() => setConfirm(null)} />}
 
           <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -354,7 +387,7 @@ function Users() {
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
             {loading ? (
               <div className="space-y-3 p-4 sm:p-6">
                 {Array.from({ length: 5 }, (_, index) => (
@@ -426,7 +459,7 @@ function Users() {
                           <span className="text-gray-400">Joined</span>
                           <span className="text-right text-gray-700">{formatDateWords(user.created_at)}</span>
                           <span className="text-gray-400">Bookings</span>
-                          <span className="text-right font-semibold text-gray-800">{user.total_bookings ?? "—"}</span>
+                    <span className="text-right font-semibold text-gray-800">{user.total_bookings ?? user.booking_count ?? user.bookings_count ?? user.totalBookings ?? "—"}</span>
                         </div>
                         <div className="flex items-center justify-between border-t border-gray-100 pt-3">
                           <span className="text-xs text-gray-400">ID #{user.id}</span>
@@ -439,7 +472,7 @@ function Users() {
 
                 {/* Desktop table view */}
                 <div className="hidden overflow-x-auto sm:block">
-                  <table className="w-full text-left">
+                  <table className="w-full min-w-270 text-left">
                     <thead className="bg-gray-50">
                       <tr className="border-b border-gray-100">
                         <th className="w-10 px-3 py-3.5">
@@ -466,7 +499,7 @@ function Users() {
                       {filtered.map((user) => {
                         const name = `${user.first_name || ""} ${user.last_name || ""}`.trim() || user.name || "User";
                         return (
-                          <tr key={user.id} className="transition hover:bg-blue-50/60">
+                          <tr key={user.id} className="admin-users-table-row transition hover:bg-blue-100">
                             <td className="px-3 py-4">
                               <input
                                 type="checkbox"
@@ -506,7 +539,7 @@ function Users() {
                               </span>
                             </td>
                             <td className="whitespace-nowrap px-3 py-4 text-sm font-semibold text-gray-700">
-                              {user.total_bookings ?? "—"}
+                              {user.total_bookings ?? user.booking_count ?? user.bookings_count ?? user.totalBookings ?? "—"}
                             </td>
                             <td className="whitespace-nowrap px-3 py-4">{statusBadge(user)}</td>
                             <td className="whitespace-nowrap px-3 py-4">{actionButtons(user)}</td>

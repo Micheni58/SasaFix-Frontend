@@ -1,6 +1,34 @@
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+.admin-users-table-row:hover td,
+.admin-users-table-row:hover td [class*="text-gray-"] {
+	color: #1f2937;
+}
+
+html[data-theme="dark"] .admin-users-table-row:hover td,
+html[data-theme="dark"] .admin-users-table-row:hover td [class*="text-gray-"] {
+	color: #f3f4f6 !important;
+}
+
+html[data-theme="dark"] .admin-layout-shell .divide-gray-100 > :not(:last-child),
+html[data-theme="dark"] .admin-layout-shell tr.border-gray-100 {
+	border-color: #2b3442 !important;
+}
+
+html[data-theme="dark"] .admin-layout-shell button[class*="border-red-"],
+html[data-theme="dark"] .admin-layout-shell button[class*="border-orange-"] {
+	border-color: #2b3442 !important;
+}
+
+html[data-theme="dark"] .admin-layout-shell [class*="ring-red-200"],
+html[data-theme="dark"] .admin-layout-shell [class*="ring-green-200"],
+html[data-theme="dark"] .admin-layout-shell [class*="ring-purple-200"],
+html[data-theme="dark"] .admin-layout-shell [class*="ring-amber-200"],
+html[data-theme="dark"] .admin-layout-shell [class*="ring-blue-200"] {
+	--tw-ring-color: #2b3442 !important;
+}
+
 /* Keep the booking date grid within its card on narrow phone screens. */
 .booking-calendar {
 	width: 100%;
@@ -97,8 +125,10 @@ html[data-theme="dark"] .text-gray-400 {
 html[data-theme="dark"] .border-gray-50,
 html[data-theme="dark"] .border-gray-100,
 html[data-theme="dark"] .border-gray-200,
-html[data-theme="dark"] .border-gray-300 {
-	border-color: #374151 !important;
+html[data-theme="dark"] .border-gray-300,
+html[data-theme="dark"] .border-gray-400,
+html[data-theme="dark"] [class*="divide-gray-"] {
+	border-color: #2b3442 !important;
 }
 
 html[data-theme="dark"] input,
@@ -106,7 +136,7 @@ html[data-theme="dark"] textarea,
 html[data-theme="dark"] select {
 	background-color: #111827;
 	color: #f3f4f6;
-	border-color: #374151;
+	border-color: #2b3442;
 }
 
 html[data-theme="dark"] input::placeholder,

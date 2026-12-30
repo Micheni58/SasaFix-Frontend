@@ -142,14 +142,14 @@ function StatCard({ icon: Icon, iconBg = "bg-blue-50 text-[#056db3]", label, val
   return (
     <div className={`flex min-w-0 items-start gap-4 rounded-lg p-4 shadow-sm sm:p-5 ${iconBg}`}>
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/70">
-        <Icon className="h-5 w-5" />
+        <Icon className="h-5 w-5 shrink-0 text-[#056db3]" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-gray-600">{label}</p>
-        <p className="mt-1 break-words font-mono text-lg font-bold leading-tight text-gray-900 sm:text-xl">
+        <p className="mt-1 wrap-break-word font-mono text-lg font-bold leading-tight text-gray-900 sm:text-xl">
           {value}
         </p>
-        {sub && <p className="mt-1 break-words text-xs text-gray-500">{sub}</p>}
+        {sub && <p className="mt-1 wrap-break-word text-xs text-gray-500">{sub}</p>}
       </div>
     </div>
   );
@@ -209,7 +209,7 @@ function ConfirmModal({ title, message, confirmLabel, destructive = false, loadi
   }, []);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto bg-slate-950/55 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !loading) onCancel();
       }}
@@ -218,7 +218,7 @@ function ConfirmModal({ title, message, confirmLabel, destructive = false, loadi
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="user-confirm-title"
-        className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl sm:p-6"
+        className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl sm:p-6"
       >
         <h2 id="user-confirm-title" className="text-lg font-bold text-gray-900">
           {title}
@@ -287,7 +287,6 @@ function AdminUserDetails() {
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
-  const [bookingRole, setBookingRole] = useState("client");
   const [cache, setCache] = useState({});
   const [tabLoading, setTabLoading] = useState(false);
   const [tabError, setTabError] = useState("");
@@ -298,8 +297,16 @@ function AdminUserDetails() {
   const [referenceTime, setReferenceTime] = useState(null);
   const inflight = useRef(new Set());
 
+  useEffect(() => {
+    if (!confirm) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [confirm]);
+
   const role = normalizedRole(user?.role);
   const displayName = fullName(user);
+  const bookingRole = role === "provider" ? "provider" : "client";
   const currentBookingKey = `bookings-${bookingRole}`;
   const activeKey = activeTab === "bookings" ? currentBookingKey : activeTab;
 
@@ -362,16 +369,24 @@ function AdminUserDetails() {
   const fetchReviewsPayload = useCallback(async () => {
     const providerId = user?.details?.provider_id || user?.provider_id;
 
-    if (role === "provider" && providerId) {
-      const [ratings, reviews] = await Promise.all([
-        ratingService.getProviderRatings(providerId),
-        reviewService.getProviderReviews(providerId),
-      ]);
-      return { reviews, ratings, mode: "received" };
-    }
-
-    const reviews = await reviewService.getClientReviews(userId);
-    return { reviews, ratings: [], mode: "written" };
+    const [ratings, reviews] = role === "provider" && providerId
+      ? await Promise.all([
+          ratingService.getProviderRatings(providerId),
+          reviewService.getProviderReviews(providerId),
+        ])
+      : await Promise.all([
+          ratingService.getClientRatings(userId),
+          reviewService.getClientReviews(userId),
+        ]);
+    const scoresByBooking = new Map(
+      ratings.map((rating) => [String(rating.bookingId ?? rating.raw?.booking_id), Number(rating.score ?? rating.raw?.score ?? 0)])
+    );
+    const reviewsWithRatings = reviews.map((review) => {
+      const raw = review.raw || {};
+      const score = Number(review.rating ?? review.score ?? review.stars ?? raw.rating ?? raw.score ?? raw.stars ?? scoresByBooking.get(String(review.bookingId ?? raw.booking_id)) ?? 0);
+      return { ...review, rating: score };
+    });
+    return { reviews: reviewsWithRatings, ratings, mode: role === "provider" ? "received" : "written" };
   }, [role, userId, user]);
 
   const fetchTab = useCallback(
@@ -845,21 +860,6 @@ function AdminUserDetails() {
     return (
       <div className="space-y-4 sm:space-y-6">
         <ErrorBanner message={tabError} onRetry={() => fetchTab(currentBookingKey, true)} />
-        <div className="flex flex-wrap gap-2">
-          {["client", "provider"].map((view) => (
-            <button
-              key={view}
-              onClick={() => setBookingRole(view)}
-              className={`rounded-full px-3 py-1 text-xs font-medium ${
-                bookingRole === view
-                  ? "bg-[#056db3] text-white"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
-            >
-              As {view}
-            </button>
-          ))}
-        </div>
         {tabLoading && cache[currentBookingKey] === undefined ? (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm lg:col-span-2">
@@ -1369,7 +1369,7 @@ function AdminUserDetails() {
                           </time>
                         </div>
                         {entry.metadata && (
-                          <pre className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-500">
+                          <pre className="mt-1 whitespace-pre-wrap wrap-break-word text-xs text-gray-500">
                             {typeof entry.metadata === "string"
                               ? entry.metadata
                               : JSON.stringify(entry.metadata, null, 2)}
@@ -1566,7 +1566,7 @@ function InfoLine({ icon: Icon, value }) {
   return (
     <div className="flex min-w-0 items-center gap-2 text-gray-500">
       <Icon className="h-4 w-4 shrink-0 text-gray-400" />
-      <span className="min-w-0 break-words">{value || "—"}</span>
+      <span className="min-w-0 wrap-break-word">{value || "—"}</span>
     </div>
   );
 }

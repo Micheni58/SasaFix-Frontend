@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import aiService from '../../api/aiService';
 import apiClient from '../../api/apiClient';
-import { Sparkles, RefreshCw, CheckCircle, Edit, FileText, Loader2 } from 'lucide-react';
+import { Sparkles, RefreshCw, CheckCircle, Edit, FileText } from 'lucide-react';
+import { Skeleton, SkeletonText } from '../ui/Skeleton';
 
 const DescriptionGenerator = ({ providerId, onSave }) => {
   const [bio, setBio] = useState('');
@@ -111,9 +112,10 @@ const DescriptionGenerator = ({ providerId, onSave }) => {
           <FileText className="h-5 w-5" style={{ color: '#056db3' }} />
           <h3 className="text-xl font-bold text-gray-800">✍️ Profile Description Generator</h3>
         </div>
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin" style={{ color: '#056db3' }} />
-          <span className="ml-3 text-gray-500">Loading your profile...</span>
+        <div>
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="mt-4 h-20 w-full" rounded="rounded-lg" />
+          <Skeleton className="mt-3 h-10 w-48" rounded="rounded-lg" />
         </div>
       </div>
     );
@@ -163,6 +165,12 @@ const DescriptionGenerator = ({ providerId, onSave }) => {
           disabled={isLoading || isAccepted}
           className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#056db3] focus:border-transparent disabled:bg-gray-100 transition-shadow"
         />
+
+        {isLoading && !generatedDescription && !error && (
+          <div className="rounded-lg border-l-4 border-[#056db3] bg-gray-50 p-4">
+            <SkeletonText lines={3} />
+          </div>
+        )}
 
         <div className="flex gap-3">
           <button

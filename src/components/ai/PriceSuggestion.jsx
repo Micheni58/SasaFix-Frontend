@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import aiService from '../../api/aiService';
 import apiClient from '../../api/apiClient';
-import { TrendingUp, RefreshCw, CheckCircle, AlertCircle, DollarSign, Loader2, Edit2 } from 'lucide-react';
+import { TrendingUp, RefreshCw, CheckCircle, AlertCircle, DollarSign, Edit2 } from 'lucide-react';
+import { Skeleton } from '../ui/Skeleton';
 
 const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, onPriceUpdate }) => {
   const [suggestion, setSuggestion] = useState(null);
@@ -17,25 +18,42 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
   const [editRateValue, setEditRateValue] = useState('');
   const [isSavingRate, setIsSavingRate] = useState(false);
 
-  // Fetch provider data on mount
+  // Fetch provider's current rate + saved AI suggestion on mount
   useEffect(() => {
-    const fetchProviderRate = async () => {
+    const fetchProviderAndSaved = async () => {
       if (!providerId) return;
-      
+
       setIsFetching(true);
       try {
-        // ✅ Use /providers (matches backend pattern)
-        const response = await apiClient.get(`/providers/${providerId}`);
-        const data = response.data;
+        const [providerRes, insightsRes] = await Promise.all([
+          apiClient.get(`/providers/${providerId}`),
+          aiService.getSavedInsights(providerId),
+        ]);
+
+        const data = providerRes.data;
         setProviderData(data);
-        
-        // Set the hourly rate if it exists
+
         if (data.hourly_rate) {
           setHourlyRate(data.hourly_rate);
           setEditRateValue(data.hourly_rate.toString());
         } else {
           setHourlyRate(null);
           setEditRateValue('');
+        }
+
+        const saved = insightsRes?.price;
+        if (saved?.suggestion) {
+          setSuggestion({
+            suggestion: saved.suggestion,
+            updated_at: saved.updated_at,
+            uses: saved.uses,
+            market_avg: null,
+            in_range: null,
+            market_low: null,
+            market_high: null,
+            proposed_price: data.hourly_rate,
+          });
+          setHasLoaded(true);
         }
       } catch (err) {
         console.warn('Failed to fetch provider rate:', err);
@@ -45,11 +63,10 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
       }
     };
 
-    fetchProviderRate();
+    fetchProviderAndSaved();
   }, [providerId]);
 
   const handleGetSuggestion = async () => {
-    // Check if provider has a rate set
     if (!hourlyRate || hourlyRate === 0) {
       setError('Please set your hourly rate first before checking market rates.');
       setIsEditingRate(true);
@@ -85,19 +102,15 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
     setError(null);
 
     try {
-      // ✅ Use /providers (matches backend pattern)
       const response = await apiClient.patch(`/providers/${providerId}`, {
-        hourly_rate: newRate
+        hourly_rate: newRate,
       });
-      
+
       if (response.data) {
         setHourlyRate(newRate);
         setIsEditingRate(false);
         setError(null);
-        
-        if (onPriceUpdate) {
-          onPriceUpdate(newRate);
-        }
+        if (onPriceUpdate) onPriceUpdate(newRate);
       }
     } catch (err) {
       console.error('Failed to update rate:', err);
@@ -120,14 +133,11 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
   };
 
   const handleAcceptSuggestion = (rate) => {
-    if (onPriceUpdate) {
-      onPriceUpdate(rate);
-    }
+    if (onPriceUpdate) onPriceUpdate(rate);
     setHourlyRate(rate);
     setEditRateValue(rate.toString());
   };
 
-  // Show loading state while fetching
   if (isFetching) {
     return (
       <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
@@ -135,9 +145,13 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
           <TrendingUp className="h-5 w-5" style={{ color: '#056db3' }} />
           <h3 className="text-xl font-bold text-gray-800">💰 Price Optimization</h3>
         </div>
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin" style={{ color: '#056db3' }} />
-          <span className="ml-3 text-gray-500">Loading your rate...</span>
+        <div>
+          <Skeleton className="h-4 w-2/3" />
+          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="mt-2 h-7 w-40" />
+          </div>
+          <Skeleton className="mt-4 h-4 w-1/2" />
         </div>
       </div>
     );
@@ -173,7 +187,6 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
         Compare your pricing against real market data to ensure you're competitive.
       </p>
 
-      {/* Current Rate Display */}
       <div className="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
         <div className="flex items-center justify-between">
           <div>
@@ -209,10 +222,9 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
             ) : (
               <div className="flex items-center gap-3 mt-1">
                 <p className="text-xl font-bold text-gray-800">
-                  {hourlyRate && hourlyRate > 0 
+                  {hourlyRate && hourlyRate > 0
                     ? `KES ${hourlyRate.toLocaleString()}/hour`
-                    : 'Not set yet'
-                  }
+                    : 'Not set yet'}
                 </p>
                 <button
                   onClick={handleEditRate}
@@ -239,7 +251,13 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
       </div>
 
       {error && (
-        <div className={`${error.includes('Please set your hourly rate') ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200'} p-3 rounded-lg border`}>
+        <div
+          className={`${
+            error.includes('Please set your hourly rate')
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-red-50 text-red-700 border-red-200'
+          } p-3 rounded-lg border`}
+        >
           {error.includes('Please set your hourly rate') ? '⚠️' : '❌'} {error}
         </div>
       )}
@@ -250,86 +268,92 @@ const PriceSuggestion = ({ providerId, serviceCategory, location, currentRate, o
             📊
           </div>
           <p className="mt-3 text-gray-500">
-            {hourlyRate && hourlyRate > 0 
+            {hourlyRate && hourlyRate > 0
               ? 'Click "Check Market Rate" to get AI-powered pricing recommendations.'
-              : 'Set your rate above first to get market comparisons.'
-            }
+              : 'Set your rate above first to get market comparisons.'}
           </p>
         </div>
       )}
 
       {isLoading && (
-        <div className="text-center py-6">
-          <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-blue-50">
-            <RefreshCw className="h-7 w-7 animate-spin" style={{ color: '#056db3' }} />
+        <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-6 w-28" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-6 w-28" />
+            </div>
+            <div className="col-span-2 space-y-2">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-6 w-28" />
+            </div>
           </div>
-          <p className="mt-3 text-gray-500">Analyzing market data...</p>
+          <Skeleton className="h-10 w-full" />
+          <div className="flex gap-3 mt-4">
+            <Skeleton className="h-9 w-32" rounded="rounded-lg" />
+            <Skeleton className="h-9 w-32" rounded="rounded-lg" />
+          </div>
         </div>
       )}
 
       {suggestion && !isLoading && (
-        <div className={`mt-3 p-4 rounded-lg border ${
-          suggestion.in_range
-            ? 'bg-green-50 border-green-300'
-            : 'bg-yellow-50 border-yellow-300'
-        }`}>
-          <div className="grid grid-cols-2 gap-4 mb-4">
-            <div>
-              <span className="text-sm text-gray-500">Your Rate:</span>
-              <p className="text-lg font-bold text-gray-800">
-                KES {suggestion.proposed_price?.toLocaleString() || 'N/A'}
-              </p>
-            </div>
-            <div>
-              <span className="text-sm text-gray-500">Market Average:</span>
-              <p className="text-lg font-bold text-gray-800">
-                {suggestion.market_avg 
-                  ? `KES ${suggestion.market_avg.toLocaleString()}`
-                  : 'No data yet'
-                }
-              </p>
-            </div>
-            <div className="col-span-2">
-              <span className="text-sm text-gray-500">Market Range:</span>
-              <p className="text-gray-700">
-                {suggestion.market_low && suggestion.market_high
-                  ? `KES ${suggestion.market_low.toLocaleString()} - KES ${suggestion.market_high.toLocaleString()}`
-                  : 'Not enough market data available yet. Complete more jobs to generate data.'
-                }
-              </p>
-            </div>
-          </div>
-
-          {suggestion.market_avg ? (
-            <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium ${
-              suggestion.in_range
-                ? 'bg-green-100 text-green-700'
-                : 'bg-yellow-100 text-yellow-700'
-            }`}>
-              {suggestion.in_range ? (
-                <>
-                  <CheckCircle className="h-4 w-4" />
-                  Your price is within market range
-                </>
-              ) : (
-                <>
-                  <AlertCircle className="h-4 w-4" />
-                  Your price is outside market range
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium">
-              <AlertCircle className="h-4 w-4" />
-              Limited market data available. Your rate will be set as a baseline.
+        <div
+          className={`mt-3 p-4 rounded-lg border ${
+            suggestion.in_range === false
+              ? 'bg-yellow-50 border-yellow-300'
+              : suggestion.in_range === true
+              ? 'bg-green-50 border-green-300'
+              : 'bg-blue-50 border-blue-200'
+          }`}
+        >
+          {suggestion.market_avg !== null && (
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <span className="text-sm text-gray-500">Your Rate:</span>
+                <p className="text-lg font-bold text-gray-800">
+                  KES {suggestion.proposed_price?.toLocaleString() || 'N/A'}
+                </p>
+              </div>
+              <div>
+                <span className="text-sm text-gray-500">Market Average:</span>
+                <p className="text-lg font-bold text-gray-800">
+                  {suggestion.market_avg
+                    ? `KES ${suggestion.market_avg.toLocaleString()}`
+                    : 'No data yet'}
+                </p>
+              </div>
+              <div className="col-span-2">
+                <span className="text-sm text-gray-500">Market Range:</span>
+                <p className="text-gray-700">
+                  {suggestion.market_low && suggestion.market_high
+                    ? `KES ${suggestion.market_low.toLocaleString()} - KES ${suggestion.market_high.toLocaleString()}`
+                    : 'Not enough market data available yet. Complete more jobs to generate data.'}
+                </p>
+              </div>
             </div>
           )}
 
           {suggestion.suggestion && (
-            <div className="mt-4">
+            <div>
               <h4 className="font-semibold text-gray-700 mb-2">💡 AI Suggestion:</h4>
               <p className="text-sm text-gray-600 leading-relaxed">{suggestion.suggestion}</p>
             </div>
+          )}
+
+          {suggestion.error && (
+            <p className="text-sm text-amber-700 mt-2">⚠️ {suggestion.error}</p>
+          )}
+
+          {(suggestion.updated_at || suggestion.uses) && (
+            <p className="text-xs text-gray-400 mt-3">
+              {suggestion.updated_at && (
+                <>Last updated {new Date(suggestion.updated_at).toLocaleString()}</>
+              )}
+              {suggestion.uses ? ` · ${suggestion.uses} AI run${suggestion.uses > 1 ? 's' : ''}` : ''}
+            </p>
           )}
 
           {suggestion.market_avg && onPriceUpdate && (

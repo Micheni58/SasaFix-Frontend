@@ -8,7 +8,6 @@ const aiService = {
     return response.data;
   },
 
-  /** Improve a client's rough booking request. */
   async improveJobDescription(description) {
     try {
       const response = await apiClient.post('/ai/improve-job-description', {
@@ -32,7 +31,6 @@ const aiService = {
     }
   },
 
-  /** Generate a professional service description from a raw bio. */
   async generateDescription(providerId, bio) {
     try {
       const response = await apiClient.post(
@@ -48,7 +46,6 @@ const aiService = {
     }
   },
 
-  /** Get price suggestions based on market data. */
   async getPriceSuggestion(providerId, serviceCategory, location) {
     try {
       const response = await apiClient.post(
@@ -67,7 +64,6 @@ const aiService = {
     }
   },
 
-  /** Get review analysis and feedback. */
   async getReviewAnalysis(providerId) {
     try {
       const response = await apiClient.get(
@@ -82,7 +78,6 @@ const aiService = {
     }
   },
 
-  /** Get market data for all services. */
   async getMarketData(serviceCategory = null, location = null) {
     try {
       const params = {};
@@ -94,6 +89,26 @@ const aiService = {
     } catch (error) {
       console.error('Market data fetch failed:', error);
       throw error.response?.data || { detail: 'Market data unavailable.' };
+    }
+  },
+
+  async getSavedInsights(providerId) {
+    try {
+      const response = await apiClient.get(`/providers/ai/${providerId}/saved-insights`);
+      return response.data;
+    } catch (error) {
+      console.error('Saved insights fetch failed:', error);
+      return { price: {}, review: {} };
+    }
+  },
+
+  async getProviderReviews(providerId) {
+    try {
+      const response = await apiClient.get(`/providers/ai/${providerId}/reviews`);
+      return response.data || [];
+    } catch (error) {
+      console.error('Reviews fetch failed:', error);
+      return [];
     }
   },
 };
